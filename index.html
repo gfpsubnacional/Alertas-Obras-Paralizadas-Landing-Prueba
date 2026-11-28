@@ -2870,8 +2870,8 @@
 
     <div class="universe-selector" aria-label="Secciones de obras">
       <div class="universe-buttons">
-        <button type="button" data-universe="modelo" aria-pressed="true">Modelo de predicción de paralización de obras</button>
-        <button type="button" data-universe="alertas" aria-pressed="false">Alertas</button>
+        <button type="button" data-universe="modelo" aria-pressed="true">Alertas</button>
+        <button type="button" data-universe="alertas" aria-pressed="false">Obras paralizadas</button>
       </div>
     </div>
     <div class="layout-dashboard">
@@ -2971,10 +2971,9 @@
         </div>
 
         <div class="filter-field" hidden>
-          <label for="clasificacion-obras">Alertas</label>
-          <select id="clasificacion-obras" aria-label="Alertas">
+          <label for="clasificacion-obras">Priorización</label>
+          <select id="clasificacion-obras" aria-label="Priorización">
             <option value="todos">Todas</option>
-            <option value="modelo">Alertas de obras paralizadas</option>
             <option value="reactivacion">Obras a reactivar (Ley 31589)</option>
             <option value="fen">Obras a reactivar Fenómeno El Niño</option>
             <option value="mayor_costo">Obras con mayor Costo Actualizado</option>
@@ -3412,13 +3411,13 @@
       filterControls.tiempo.closest(".filter-field").hidden = model;
       filterControls.causa.closest(".filter-field").hidden = model;
       causesChart.closest(".panelbox").hidden = model;
-      document.querySelector('label[for="clasificacion-obras"]').textContent = "Alertas";
+      document.querySelector('label[for="clasificacion-obras"]').textContent = "Priorización";
       document.querySelector('label[for="causa"]').textContent = "Causa principal";
       document.querySelector('#kpi-obras + .label').textContent = model ? "Obras analizadas por el modelo" : "Obras paralizadas";
       document.querySelector('#causes-chart').previousElementSibling.textContent = "Causas de paralización";
       document.querySelector('#tab-dashboard .hero-blue p').textContent = model
         ? "Base del modelo: noviembre de 2026 · Seguimiento de obras públicas."
-        : "Corte: Setiembre 2026 · 1.120 obras registradas para seguimiento.";
+        : "Corte: Setiembre 2026 · 1120 obras paralizadas";
       document.querySelector('.peru-map').setAttribute('aria-label', model ? 'Mapa de obras analizadas por el modelo' : 'Mapa de obras públicas paralizadas');
       renderMapLegend();
     }
@@ -3849,7 +3848,7 @@
         ["Causa", filterControls.causa.value, "Todas"],
         ["Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
         ["Tiempo paralizado", filterControls.tiempo.options[filterControls.tiempo.selectedIndex].text, "Todos"],
-        ["Alertas", filterControls.clasificacion.options[filterControls.clasificacion.selectedIndex].text, "Todas"]
+        ["Priorización", filterControls.clasificacion.options[filterControls.clasificacion.selectedIndex].text, "Todas"]
       ];
       return filters.filter(([, value, defaultValue]) => value !== defaultValue);
     }
