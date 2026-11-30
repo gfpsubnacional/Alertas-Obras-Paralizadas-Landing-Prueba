@@ -2783,16 +2783,17 @@
     .notice-topline{display:flex;align-items:center;min-height:34px;padding-right:44px}
     .notice-kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #d9e5f1;border-radius:999px;background:#f2f6fa;color:#163b63;font-size:.76rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
     .notice-kicker::before{width:8px;height:8px;border-radius:50%;background:#e33b37;content:""}
+    .notice-budget{background:#eaf2fa}
+    .notice-budget::before{background:#163b63}
     .notice-close{position:absolute;top:22px;right:22px;display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0;border:1px solid #d8e1eb;border-radius:50%;background:#fff;color:#34465d;cursor:pointer;font-size:25px;line-height:1}
     .notice-copy{max-width:790px}
     .notice-copy h2{margin:0 0 8px;color:#10223a;font-size:clamp(1.55rem,3.2vw,2.3rem);font-weight:800;letter-spacing:-.035em;line-height:1.12}
     .notice-copy p{max-width:800px;margin:0;color:#4d5d70;font-size:clamp(.94rem,1.4vw,1.02rem);line-height:1.55}
+    .notice-visual{height:clamp(130px,17vw,180px);overflow:hidden;border:1px solid #dbe5ef;border-radius:14px;background:linear-gradient(135deg,#f1f6fb,#e5edf5)}
+    .notice-visual svg{display:block;width:100%;height:100%}
     .notice-note{padding:10px 14px;border:1px solid #d9e5f1;border-radius:12px;background:#f4f7fa;color:#40546a;font-size:.87rem;line-height:1.45}
     .notice-note strong{color:#183b60}
     .notice-note a{color:#154c7d;font-weight:750;text-decoration-thickness:1px;text-underline-offset:3px}
-    .notice-budget-card{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;padding:11px 15px;border-left:4px solid #163b63;border-radius:9px;background:#f2f6fa}
-    .notice-budget-card span{color:#53677d;font-size:.8rem;font-weight:700}
-    .notice-budget-card strong{color:#163b63;font-size:1.25rem;letter-spacing:-.02em}
     .notice-actions{display:flex;flex-wrap:wrap;gap:10px}
     .notice-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 19px;border:1px solid #163b63;border-radius:9px;background:#163b63;color:#fff;cursor:pointer;font-size:.96rem;font-weight:750;text-decoration:none;transition:background .15s ease,transform .15s ease}
     .notice-action:hover{transform:translateY(-1px);background:#0d2d50}
@@ -2807,7 +2808,7 @@
     .welcome-dot::after{position:absolute;top:11px;left:9px;width:8px;height:8px;border-radius:8px;background:#aebdce;content:""}
     .welcome-dot[aria-current="true"]::after{left:5px;width:16px;background:#163b63}
     .welcome-dots #welcome-pause{min-width:36px;margin-left:4px;font-size:12px}
-    @media(max-width:600px){.notice-panel{gap:12px;padding:16px}.notice-close{top:13px;right:13px;width:34px;height:34px;min-width:34px}.notice-copy h2{font-size:1.5rem}.notice-note{font-size:.84rem}.notice-actions{display:grid}.welcome-controls{gap:6px;padding:10px 14px}.welcome-controls>button{min-width:36px;padding:5px 8px}.welcome-dots{gap:0}}
+    @media(max-width:600px){.notice-panel{gap:12px;padding:16px}.notice-close{top:13px;right:13px;width:34px;height:34px;min-width:34px}.notice-copy h2{font-size:1.5rem}.notice-visual{height:130px}.notice-note{font-size:.84rem}.notice-actions{display:grid}.welcome-controls{gap:6px;padding:10px 14px}.welcome-controls>button{min-width:36px;padding:5px 8px}.welcome-dots{gap:0}}
 
     .universe-selector{max-width:1600px;margin:0 auto;padding:16px 22px 0}
     .universe-buttons{display:flex;gap:10px;flex-wrap:wrap}
@@ -3290,6 +3291,21 @@
             <h2>¿Podemos anticipar la paralización de obras públicas en el Perú?</h2>
             <p>Mediante modelos de Machine Learning (Random Forest, XGBoost y Regresión Logística), analizamos variables presupuestales, contractuales y de gestión para identificar patrones tempranos de riesgo y fortalecer la supervisión preventiva.</p>
           </div>
+          <div class="notice-visual" aria-hidden="true">
+            <svg viewBox="0 0 960 260" preserveAspectRatio="xMidYMid meet">
+              <g fill="none" stroke="#c4d2df" stroke-width="2"><path d="M0 220H960M120 0V260M840 0V260"/><circle cx="770" cy="105" r="70"/><circle cx="770" cy="105" r="48"/><circle cx="770" cy="105" r="25"/></g>
+              <g fill="none" stroke="#e23a36" stroke-width="3" opacity=".85"><path d="M700 105H840M770 35V175M722 57l96 96M818 57l-96 96"/><path d="M738 120l25-35 36 12 18 32-29 22-43-5z" fill="#fbd9d6"/></g>
+              <g stroke="#183b60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M28 192h296M45 192l87-72 91 72M132 120v72M221 120v72M69 168h240M55 192v27M296 192v27M30 219h295" fill="none"/>
+                <path d="M372 217V120h144v97M404 120V83h80v37M424 101h38M438 217v-43h42v43M388 141h20v19h-20zM432 141h20v19h-20zM476 141h20v19h-20zM398 186h18M462 186h18" fill="#fff"/>
+                <path d="M578 217V148h280v69M558 148l160-63 162 63M613 217v-45h44v45M677 217v-45h44v45M741 217v-45h44v45M805 217v-45h35v45" fill="#f8fafc"/>
+                <path d="M698 217v-90h41v90M708 144h9v12h-9zM723 144h9v12h-9zM713 176v17h12v-17zM576 148h284M584 162h265M588 217h260" fill="none"/>
+              </g>
+              <g fill="none" stroke="#183b60" stroke-width="3"><path d="M335 218V139l44-31 37 20M510 218v-53l32-23 35 21"/><path d="M335 154h30v22h-30zM365 154h27v22h-27zM510 178h20v20h-20zM540 178h22v20h-22z"/></g>
+              <g fill="#e23a36" stroke="#fff" stroke-width="3"><circle cx="345" cy="143" r="8"/><circle cx="393" cy="130" r="8"/><circle cx="535" cy="163" r="8"/><circle cx="564" cy="184" r="8"/></g>
+              <g fill="#183b60"><circle cx="355" cy="233" r="5"/><circle cx="550" cy="235" r="5"/><circle cx="882" cy="231" r="5"/></g>
+            </svg>
+          </div>
           <div class="notice-note">Ponemos esta metodología a disposición de investigadores, la academia, el sector público y personas interesadas para su revisión y aportes.<br><strong>Escríbenos:</strong> <a href="mailto:joaquin.rivadeneyra@gfpsubnacional.pe">joaquin.rivadeneyra@gfpsubnacional.pe</a></div>
           <div class="notice-actions">
             <button id="model-notice-view" class="notice-action" type="button">Ver obras del modelo</button>
@@ -3299,11 +3315,27 @@
       </section>
       <section class="welcome-slide" data-slide="1" aria-label="2 de 2: Obras a reactivar ante El Niño" hidden>
         <article class="notice-panel">
-          <div class="notice-topline"><span class="notice-kicker">Fenómeno El Niño</span></div>
+          <div class="notice-topline"><span class="notice-kicker notice-budget">Presupuesto destinado: S/ 100 millones</span></div>
           <button id="fen-welcome-close" class="notice-close" type="button" aria-label="Cerrar aviso">×</button>
           <div class="notice-copy">
             <h2>Revisa aquí las obras que pueden reactivarse para prevenir las consecuencias del Fenómeno El Niño</h2>
-            <div class="notice-budget-card"><span>Presupuesto destinado</span><strong>S/ 100 millones</strong></div>
+          </div>
+          <div class="notice-visual" aria-hidden="true">
+            <svg viewBox="0 0 960 260" preserveAspectRatio="xMidYMid meet">
+              <g fill="none" stroke="#c3d2e0" stroke-width="2"><path d="M0 222H960M120 0V260M840 0V260"/><circle cx="760" cy="111" r="74"/><circle cx="760" cy="111" r="50"/><circle cx="760" cy="111" r="27"/></g>
+              <g fill="none" stroke="#e23a36" stroke-width="3"><path d="M684 111h152M760 35v152M706 57l108 108M814 57 706 165"/><path d="M726 130l34-42 42 20-2 37-44 15z" fill="#fbd9d6"/></g>
+              <g stroke="#183b60" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M80 74c45-44 108-52 164-24 32 16 52 42 77 68 31 32 66 43 113 32 39-9 72-2 108 28 22 18 44 27 75 22" fill="none"/>
+                <path d="M90 86c40-31 87-34 130-13 39 19 58 55 91 81 32 25 70 32 113 21 41-11 71 0 106 24 25 17 49 23 79 17" fill="none" stroke="#8399ae" stroke-width="3"/>
+                <path d="M164 126l20 96M267 111l27 111M378 151l16 71M510 164l-8 58M112 222h550" fill="none"/>
+                <path d="M118 221l48-28 48 29M218 221l51-31 49 32M319 221l53-25 54 26M424 221l48-28 51 29" fill="#f8fafc"/>
+                <path d="M699 218V146h169v72M681 146l102-51 102 51M723 218v-45h37v45M771 218v-45h37v45M819 218v-45h37v45M783 119h40v27h-40z" fill="#fff"/>
+                <path d="M704 158h160M713 219h145M797 127h5M810 127h5" fill="none"/>
+                <path d="M630 222v-62h36v62M638 160v-18l10-12 10 12v18M644 174v15M655 174v15" fill="#fff"/>
+              </g>
+              <g fill="#183b60"><path d="M92 222l20-44 20 44zM202 222l19-39 19 39zM590 222l19-42 19 42z"/><circle cx="182" cy="223" r="6"/><circle cx="678" cy="224" r="6"/></g>
+              <g fill="#e23a36" stroke="#fff" stroke-width="3"><circle cx="170" cy="198" r="9"/><circle cx="290" cy="204" r="9"/><circle cx="501" cy="197" r="9"/></g>
+            </svg>
           </div>
           <div class="notice-actions">
             <button id="fen-welcome-view" class="notice-action" type="button">Ver obras a reactivar</button>
