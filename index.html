@@ -465,6 +465,10 @@
       font-size: 0.78rem;
       z-index: 500;
     }
+    .map-legend-toggle{display:none}
+    .map-legend-swatches{display:inline-flex;align-items:center;gap:2px;margin-left:2px}
+    .map-legend-swatch{width:8px;height:8px;border:1px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #64748b60}
+    .map-legend-close{display:none}
 
     .legend-row {
       display: flex;
@@ -1568,7 +1572,64 @@
       }
 
       .map-legend {
+        top: 154px;
+        display: none;
+        max-height: calc(100% - 166px);
+        overflow: auto;
+        z-index: 502;
+      }
+
+      .map-legend.is-open {
+        display: block;
+      }
+
+      .map-legend strong {
+        display: block;
+        margin: 0 22px 8px 0;
+      }
+
+      .map-legend-toggle {
+        position: absolute;
         top: 112px;
+        left: 16px;
+        z-index: 501;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: var(--gfp-blue);
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 4px 12px rgba(21,44,83,.16);
+        cursor: pointer;
+        font: 700 13px/1 Arial,Helvetica,sans-serif;
+      }
+
+      .map-legend-toggle:focus-visible,
+      .map-legend-close:focus-visible {
+        outline: 3px solid #1474cc;
+        outline-offset: 2px;
+      }
+
+      .map-legend-close {
+        position: absolute;
+        top: 5px;
+        right: 6px;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        color: #17365b;
+        background: transparent;
+        cursor: pointer;
+        font: 700 19px/1 Arial,Helvetica,sans-serif;
       }
 
       .map-note {
@@ -3038,7 +3099,9 @@
                   <button class="map-fullscreen-btn" id="map-fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
                   <button class="map-reset-btn" id="map-reset" type="button" title="Restablecer vista" aria-label="Restablecer vista">↺</button>
                 </div>
-                <div class="map-legend probability-legend">
+                <button class="map-legend-toggle" id="map-legend-toggle" type="button" aria-controls="map-legend" aria-expanded="false">Leyenda <span class="map-legend-swatches" id="map-legend-swatches" aria-hidden="true"></span></button>
+                <div class="map-legend probability-legend" id="map-legend" role="region" aria-label="Leyenda del mapa">
+                  <button class="map-legend-close" id="map-legend-close" type="button" aria-label="Cerrar leyenda">×</button>
                   <strong>Obras con probabilidad de paralización</strong>
                   <div class="legend-row"><span class="dot" style="background:#5f8f7a"></span> ≤ 30%</div>
                   <div class="legend-row"><span class="dot" style="background:#eab308"></span> &gt; 30% – 50%</div>
@@ -3333,6 +3396,29 @@
     const tabs = document.querySelectorAll(".nav-tabs button");
     const panels = document.querySelectorAll(".tab-panel");
     const peruMap = document.querySelector(".peru-map");
+    const mapLegend = document.getElementById("map-legend");
+    const mapLegendToggle = document.getElementById("map-legend-toggle");
+    const mapLegendSwatches = document.getElementById("map-legend-swatches");
+    const mapLegendClose = document.getElementById("map-legend-close");
+    function setMapLegendOpen(open) {
+      mapLegend.classList.toggle("is-open", open);
+      mapLegendToggle.setAttribute("aria-expanded", String(open));
+    }
+    function closeMapLegend() {
+      setMapLegendOpen(false);
+      mapLegendToggle.focus({preventScroll:true});
+    }
+    mapLegendToggle.addEventListener("click", () => setMapLegendOpen(!mapLegend.classList.contains("is-open")));
+    mapLegendClose.addEventListener("click", closeMapLegend);
+    for (const target of [mapLegend, mapLegendToggle]) {
+      target.addEventListener("keydown", event => {
+        if (event.key === "Escape" && mapLegend.classList.contains("is-open")) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeMapLegend();
+        }
+      });
+    }
     const mapPopup = document.getElementById("map-popup");
     const mapPopupClose = document.getElementById("map-popup-close");
     const satelliteModal = document.getElementById("satellite-modal");
@@ -3632,7 +3718,7 @@
     ];
     const probabilityColors = Object.fromEntries(probabilityBands.map(([key,,color]) => [key,color]));
     function renderMapLegend() {
-      const legend = document.querySelector('.map-legend');
+      const legend = mapLegend;
       const model = activeUniverse === "modelo";
       legend.classList.toggle('probability-legend',model);
       const rows = model ? probabilityBands : [
@@ -3644,7 +3730,10 @@
       ];
       const title = document.createElement('strong');
       title.textContent = model ? 'Obras con probabilidad de paralización' : 'Obras por costo actualizado';
-      legend.replaceChildren(title);
+      legend.replaceChildren(mapLegendClose,title);
+      mapLegendSwatches.replaceChildren(...rows.map(([, ,color]) => {
+        const swatch = document.createElement('span');swatch.className = 'map-legend-swatch';swatch.style.backgroundColor = color;return swatch;
+      }));
       rows.forEach(([key,label,color]) => {
         const row = document.createElement('div');row.className = 'legend-row';row.dataset.band = key;
         const dot = document.createElement('span');dot.className = 'dot';dot.style.backgroundColor = color;
