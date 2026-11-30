@@ -2775,39 +2775,44 @@
       .peru-map.fullscreen-map:has(.map-popup.active){min-height:0}
     }
 
-    .fen-welcome{padding:0;border:0;border-radius:10px;width:min(860px,94vw,calc(88dvh * 1034 / 946));max-width:94vw;max-height:92dvh;overflow:visible;background:transparent;box-shadow:0 20px 70px #0006}
-    .fen-welcome::backdrop{background:rgba(10,25,48,.65)}
-    .fen-welcome-image{display:block;width:100%;height:auto;border-radius:10px}
-    .fen-welcome button{position:absolute;border:0;background:transparent;cursor:pointer;padding:0;color:transparent}
-    .fen-welcome button:focus-visible{outline:3px solid #1474cc;outline-offset:3px;border-radius:6px}
-    #fen-welcome-close{top:2%;right:2%;width:6%;height:6%;min-width:24px;min-height:24px}
-    #fen-welcome-view{left:33.4%;top:87.4%;width:33.3%;height:8.4%;border-radius:10px}
-
-    .model-notice{width:min(1040px,94vw,calc(88dvh * 1383 / 1137))}
-    #model-notice-close{top:2%;right:2%;width:6%;height:6%;min-width:24px;min-height:24px}
-    #model-notice-view{left:3.75%;top:86.9%;width:45.25%;height:7.7%;border-radius:10px}
-    #model-notice-research{left:51.2%;top:86.9%;width:45.1%;height:7.7%;border-radius:10px}
-
-    .welcome-carousel{--stage-height:min(76dvh,calc(94vw * 946 / 1034),760px);padding:0;border:0;border-radius:10px;width:min(1000px,94vw);max-width:94vw;max-height:94dvh;background:#fff;overflow:hidden;box-shadow:0 20px 70px #0006}
+    .welcome-carousel{--welcome-ratio:1;padding:0;border:0;border-radius:10px;width:min(1000px,94vw,calc(88dvh * var(--welcome-ratio)));max-width:94vw;max-height:90dvh;background:transparent;overflow:hidden;box-shadow:0 20px 70px #0006}
     .welcome-carousel::backdrop{background:rgba(10,25,48,.65)}
-    .welcome-stage{height:var(--stage-height);display:flex;align-items:center;justify-content:center}
-    .welcome-slide{position:relative;flex:none}
+    .welcome-stage{height:auto;display:block}
+    .welcome-slide{position:relative;flex:none;width:100%;container-type:inline-size;overflow:hidden;border-radius:10px;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif}
     .welcome-slide[hidden]{display:none}
-    .welcome-model{width:min(100%,calc(var(--stage-height) * 1383 / 1137))}
-    .welcome-fen{width:min(100%,calc(var(--stage-height) * 1034 / 946))}
-    .welcome-slide img{display:block;width:100%;height:auto;border-radius:0}
-    .welcome-slide button{position:absolute;border:0;background:transparent;padding:0;color:transparent;cursor:pointer}
+    .welcome-model,.welcome-fen{aspect-ratio:1}
+    .welcome-slide button{position:absolute;appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit}
     .welcome-slide button:disabled{cursor:default}
     .welcome-carousel button:focus-visible{outline:3px solid #1474cc;outline-offset:2px}
-    .welcome-controls{height:52px;display:flex;align-items:center;justify-content:center;gap:18px;background:#f3f6fa;border-top:1px solid #dce3ee;color:#153052}
-    .welcome-controls button{min-width:40px;min-height:36px;padding:5px 10px;border:1px solid #ccd7e5;border-radius:6px;background:#fff;color:#153052;cursor:pointer;font-size:14px}
+    .welcome-badge{position:absolute;z-index:1;top:3.2%;left:50%;transform:translateX(-50%);width:46.5%;height:4.85%;margin:0;border-radius:999px;background:linear-gradient(105deg,#0b2b4e,#17395d 53%,#102e50);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:2.45cqw;font-weight:700;letter-spacing:-.015em}
+    .welcome-fen .welcome-badge{width:56.8%;font-size:2.55cqw;font-weight:500}
+    .welcome-close{top:2.65%;right:3%;width:3.2%;height:3.2%;min-width:0;min-height:0}
+    .welcome-close::before,.welcome-close::after{content:"";position:absolute;left:48%;top:-1%;width:15%;height:104%;border-radius:999px;background:#666a70;transform:rotate(45deg)}
+    .welcome-close::after{transform:rotate(-45deg)}
+    .welcome-title{position:absolute;left:3%;width:94%;margin:0;text-align:center;font-weight:700;letter-spacing:-.045em;line-height:1.105;color:#0c1528}
+    .welcome-model .welcome-title{top:10.95%;font-size:4.79cqw}
+    .welcome-fen .welcome-title{top:10.85%;font-size:5.03cqw;line-height:1.085}
+    .welcome-description{position:absolute;top:23.3%;left:2.8%;width:94.4%;margin:0;text-align:center;font-size:2.63cqw;line-height:1.27;letter-spacing:-.018em;color:#171717}
+    .welcome-art-window{position:absolute;overflow:hidden}
+    .welcome-art-window img{position:absolute;display:block;width:100cqw;height:100cqw;max-width:none}
+    .welcome-model .welcome-art-window{left:5.25%;top:34.25%;width:89.5%;height:32.05%}
+    .welcome-model .welcome-art-window img{left:-5.25cqw;top:-34.25cqw}
+    .welcome-note{position:absolute;top:69.35%;left:3.8%;width:92.4%;height:14.15%;border:.2cqw solid #d3e0ea;border-radius:1.9cqw;background:linear-gradient(110deg,#f3f7fa,#eef3f6 55%,#f4f7f9);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:1.1% 2.2%;color:#191919;font-size:2.58cqw;line-height:1.34;letter-spacing:-.025em}
+    .welcome-note p{margin:0}
+    .welcome-note strong{font-size:1.02em;font-weight:700}
+    .welcome-slide .welcome-action{display:flex;align-items:center;justify-content:center;white-space:nowrap;border:.18cqw solid #102f51;border-radius:1.65cqw;background:linear-gradient(110deg,#0d345d,#0e3157 52%,#0c2d50);color:#fff;font-size:3.76cqw;font-weight:700;letter-spacing:-.045em;line-height:1}
+    #model-notice-view{left:3.75%;top:86.9%;width:45.25%;height:7.7%}
+    #model-notice-research{left:51.2%;top:86.9%;width:45.1%;height:7.7%}
+    .welcome-external-icon{display:inline-block;position:relative;width:.95em;height:.95em;margin-left:.08em;border:.09em solid currentColor;border-radius:.08em;vertical-align:-.05em}
+    .welcome-external-icon::before{content:"";position:absolute;top:-.2em;right:-.18em;width:.55em;height:.55em;background:#0e3157;border-top:.09em solid currentColor;border-right:.09em solid currentColor}
+    .welcome-external-icon::after{content:"";position:absolute;top:.09em;right:-.06em;width:.55em;height:.08em;background:currentColor;transform:rotate(-45deg)}
+    .welcome-fen .welcome-art-window{left:11.2%;top:30%;width:77.2%;height:53.4%}
+    .welcome-fen .welcome-art-window img{left:-11.2cqw;top:-30cqw}
+    #fen-welcome-view{left:33.4%;top:87.35%;width:33.3%;height:8.4%;border-radius:1.55cqw;font-size:4.05cqw}
 
     /* Overlay arrows and compact dot navigation, sized to the active image. */
-    .welcome-carousel{--welcome-ratio:1;width:min(1000px,94vw,calc(88dvh * var(--welcome-ratio)));max-height:90dvh;background:transparent}
-    .welcome-stage{height:auto;display:block}
-    .welcome-slide,.welcome-model,.welcome-fen{width:100%}
-    .welcome-slide img{border-radius:10px}
     .welcome-controls{position:absolute;inset:0;height:auto;border:0;background:none;display:block;pointer-events:none}
+    .welcome-controls button{font-family:inherit}
     .welcome-controls button{pointer-events:auto}
     #welcome-prev,#welcome-next{position:absolute;top:50%;transform:translateY(-50%);width:32px;min-width:32px;height:52px;padding:0;border:0;border-radius:4px;background:rgba(225,235,242,.8);color:#173451;font-size:21px;box-shadow:0 1px 5px #0002}
     #welcome-prev{left:5px}#welcome-next{right:5px}
@@ -3292,16 +3297,21 @@
   <dialog id="welcome-carousel" class="welcome-carousel" aria-label="Avisos de GFP Subnacional" tabindex="-1">
     <div class="welcome-stage" aria-roledescription="carrusel" aria-label="Avisos destacados">
       <section class="welcome-slide welcome-model" data-slide="0" aria-label="1 de 2: Obras públicas paralizadas">
-    <img class="fen-welcome-image" src="assets/aviso-modelo-predictivo-20261128.png" width="1254" height="1254" alt="¿Podemos anticipar la paralización de obras públicas en el Perú? Modelos de Machine Learning: Random Forest, XGBoost y Regresión Logística analizan variables presupuestales, contractuales y de gestión para identificar patrones tempranos de riesgo y fortalecer la supervisión preventiva. Metodología disponible para revisión y aportes: joaquin.rivadeneyra@gfpsubnacional.pe.">
-
-    <button id="model-notice-close" type="button" aria-label="Cerrar información de alertas"></button>
-    <button id="model-notice-view" type="button" aria-label="Ver obras del modelo de predicción"></button>
-    <button id="model-notice-research" type="button" aria-label="Ver investigación: abrir metodología en una nueva pestaña"></button>
+        <p class="welcome-badge">OBRAS PÚBLICAS PARALIZADAS</p>
+        <button class="welcome-close" id="model-notice-close" type="button" aria-label="Cerrar información de alertas"></button>
+        <h2 class="welcome-title">¿Podemos anticipar la paralización de<br>obras públicas en el Perú?</h2>
+        <p class="welcome-description">Mediante modelos de Machine Learning (Random Forest, XGBoost y Regresión<br>Logística), analizamos variables presupuestales, contractuales y de gestión para<br>identificar patrones tempranos de riesgo y fortalecer la supervisión preventiva.</p>
+        <div class="welcome-art-window" aria-hidden="true"><img src="assets/aviso-modelo-predictivo-20261128.png" width="1254" height="1254" alt=""></div>
+        <div class="welcome-note"><p>Ponemos esta metodología propuesta a disposición de investigadores, la<br>academia, el sector público y personas interesadas para su revisión y aportes.<br><strong>Escríbenos a: joaquin.rivadeneyra@gfpsubnacional.pe</strong></p></div>
+        <button class="welcome-action" id="model-notice-view" type="button" aria-label="Ver obras del modelo de predicción">Ver obras</button>
+        <button class="welcome-action" id="model-notice-research" type="button" aria-label="Ver investigación: abrir metodología en una nueva pestaña">Ver investigación <span class="welcome-external-icon" aria-hidden="true"></span></button>
       </section>
       <section class="welcome-slide welcome-fen" data-slide="1" aria-label="2 de 2: Obras a reactivar ante El Niño" hidden>
-    <img class="fen-welcome-image" src="assets/aviso-fen-20261128.png" width="1254" height="1254" alt="Presupuesto destinado: S/ 100 millones. Revisa aquí las obras que pueden reactivarse para prevenir las consecuencias del Fenómeno de El Niño.">
-    <button id="fen-welcome-close" type="button" aria-label="Cerrar aviso"></button>
-    <button id="fen-welcome-view" type="button" aria-label="Ver obras a reactivar Fenómeno El Niño"></button>
+        <p class="welcome-badge">PRESUPUESTO DESTINADO: S/. 100 millones</p>
+        <button class="welcome-close" id="fen-welcome-close" type="button" aria-label="Cerrar aviso"></button>
+        <h2 class="welcome-title">Revisa aquí las obras que pueden<br>reactivarse para prevenir las<br>consecuencias del Fenómeno El Niño.</h2>
+        <div class="welcome-art-window" aria-hidden="true"><img src="assets/aviso-fen-20261128.png" width="1254" height="1254" alt=""></div>
+        <button class="welcome-action" id="fen-welcome-view" type="button" aria-label="Ver obras a reactivar Fenómeno El Niño">VER OBRAS</button>
       </section>
     </div>
     <div class="welcome-controls">
