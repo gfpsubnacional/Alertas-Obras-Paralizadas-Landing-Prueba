@@ -141,3 +141,23 @@
   .document-links{justify-content:center}
   .document h3{font-size:1.4rem}
 }
+
+/* Presentación centrada en móvil; los controles conservan su lectura en filas. */
+@media(max-width:820px){
+  .hero-copy,.hero-bottom,.section-intro,.method-heading h2,
+  .purpose-photo figcaption,.documents-head,.contact-grid>div:first-child,
+  .institution-note,.footer-inner{text-align:center}
+  .hero h1,.hero-name,.hero-description,.section-intro{margin-inline:auto}
+  .hero .button-row{justify-content:center}
+  .purpose .inline-cta{align-items:center}
+  .purpose .inline-cta .button,.guide-cta{max-width:100%}
+  .guide-navigation{text-align:center}
+  .guide-cta{margin-inline:0}
+  .data-flow{text-align:center}
+  .source-tags{justify-content:center}
+  .documents-head{align-items:center}
+  .contact-grid .button{display:flex;width:max-content;max-width:100%;margin-inline:auto}
+  .contact-email{text-align:center}
+  .footer-inner{flex-direction:column;align-items:center}
+  .footer-inner nav{justify-content:center}
+}
