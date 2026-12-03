@@ -3397,6 +3397,42 @@
   <script src="assets/peru-shapes.js?v=20260910"></script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script>
+    if (window.parent !== window) {
+      const hostOrigin = "https://www.gfpsubnacional.pe";
+      let resizeTimer = 0;
+      let lastReportedHeight = 0;
+
+      const reportFrameHeight = () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          const height = Math.ceil(Math.max(
+            document.documentElement.scrollHeight,
+            document.body.scrollHeight
+          ));
+          if (height === lastReportedHeight) return;
+          lastReportedHeight = height;
+          window.parent.postMessage(
+            { type: "gfpsubnacional:iframe-resize", height },
+            hostOrigin
+          );
+        }, 100);
+      };
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(reportFrameHeight).observe(document.body);
+      }
+      new MutationObserver(reportFrameHeight).observe(document.body, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+      window.addEventListener("load", reportFrameHeight, { once: true });
+      window.addEventListener("resize", reportFrameHeight, { passive: true });
+      if (document.fonts?.ready) document.fonts.ready.then(reportFrameHeight);
+      reportFrameHeight();
+    }
+
     const tabs = document.querySelectorAll(".nav-tabs button");
     const panels = document.querySelectorAll(".tab-panel");
     const peruMap = document.querySelector(".peru-map");
