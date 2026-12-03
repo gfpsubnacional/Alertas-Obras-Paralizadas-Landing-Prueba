@@ -59,7 +59,7 @@
       const content = document.createElement('div');
       const label = document.createElement('span'); label.textContent = 'Probabilidad estimada';
       const score = document.createElement('strong'); score.textContent = format.format(probability) + '%';
-      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review12&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
+      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review13&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
       content.append(label,score,link);
       marker.bindPopup(content,{closeButton:true,autoPan:true}).addTo(map);
     });

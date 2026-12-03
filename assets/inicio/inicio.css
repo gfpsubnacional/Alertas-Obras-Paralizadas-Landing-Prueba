@@ -56,7 +56,6 @@
 }
 @media(max-width:520px) and (min-height:560px){
   .hero{--hero-map-height:var(--hero-panel-height)}
-  .hero-map{grid-row:1}
 }
 
 /* El problema: texto y fotografía documental. */
