@@ -2811,6 +2811,7 @@
   .navbar .nav-tabs{gap:0;padding:0}
   .nav-tabs button{padding:6px 8px;font-size:.75rem}
 }
+
 .table-panel{min-width:0}
 .priority-table-scroll{max-width:100%;overflow-x:auto;margin-top:16px}
 
@@ -2917,6 +2918,9 @@
     .legend-row[hidden]{display:none}
     .value-box .number{white-space:normal;overflow-wrap:anywhere}
     @media(max-width:600px){.value-box .number.compact{font-size:clamp(16px,4.2vw,24px)}}
+    #tab-dashboard main>.dashboard-grid{margin-top:0;margin-bottom:0}
+    #tab-dashboard main>.filter-status.active{margin-top:14px;margin-bottom:0}
+    #tab-dashboard main>.kpi-grid{margin-top:14px;margin-bottom:0}
   </style>
 </head>
 <body class="loading-kpis">
@@ -3050,41 +3054,6 @@
       </aside>
 
       <main>
-        <div class="filter-status" id="filter-status" aria-live="polite">
-          <div class="filter-status-main">
-            <strong>Vista filtrada</strong>
-            <span id="filter-chips"></span>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="value-box" style="border-left-color: var(--danger)">
-            <p class="number" id="kpi-obras">—</p>
-            <p class="label">Obras analizadas por el modelo</p>
-            <span class="sub" id="kpi-obras-sub">total de obras visibles</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--gfp-red)">
-            <p class="number compact" id="kpi-inversion">—</p>
-            <p class="label">Inversión comprometida</p>
-            <span class="sub" id="kpi-inversion-sub">costo actualizado sin duplicar CUI</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--amber)">
-            <p class="number compact" id="kpi-saldo">—</p>
-            <p class="label">Saldo por ejecutar</p>
-            <span class="sub" id="kpi-saldo-sub">saldo por ejecutar</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--sky)">
-            <p class="number compact" id="kpi-personas">—</p>
-            <p class="label">Población potencialmente afectada</p>
-            <span class="sub source-note" id="kpi-personas-sub">Fuente: SSI</span>
-          </div>
-          <div class="value-box" style="border-left-color: var(--green)">
-            <p class="number" id="kpi-regionales">—</p>
-            <p class="label">Obras de nivel subnacional</p>
-            <span class="sub" id="kpi-regionales-sub">Cargando indicadores</span>
-          </div>
-        </div>
-
         <div class="dashboard-grid">
           <section class="panelbox">
             <div class="map-wrap">
@@ -3140,6 +3109,41 @@
             <h3 class="section-title">Causas de paralización</h3>
             <div class="chart-bars" id="causes-chart"></div>
           </section>
+        </div>
+
+        <div class="filter-status" id="filter-status" aria-live="polite">
+          <div class="filter-status-main">
+            <strong>Vista filtrada</strong>
+            <span id="filter-chips"></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="value-box" style="border-left-color: var(--danger)">
+            <p class="number" id="kpi-obras">—</p>
+            <p class="label">Obras analizadas por el modelo</p>
+            <span class="sub" id="kpi-obras-sub">total de obras visibles</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--gfp-red)">
+            <p class="number compact" id="kpi-inversion">—</p>
+            <p class="label">Inversión comprometida</p>
+            <span class="sub" id="kpi-inversion-sub">costo actualizado sin duplicar CUI</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--amber)">
+            <p class="number compact" id="kpi-saldo">—</p>
+            <p class="label">Saldo por ejecutar</p>
+            <span class="sub" id="kpi-saldo-sub">saldo por ejecutar</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--sky)">
+            <p class="number compact" id="kpi-personas">—</p>
+            <p class="label">Población potencialmente afectada</p>
+            <span class="sub source-note" id="kpi-personas-sub">Fuente: SSI</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--green)">
+            <p class="number" id="kpi-regionales">—</p>
+            <p class="label">Obras de nivel subnacional</p>
+            <span class="sub" id="kpi-regionales-sub">Cargando indicadores</span>
+          </div>
         </div>
 
       </main>
