@@ -15,22 +15,9 @@
   align-items: center;
   gap: 20px;
   max-width: 1600px;
-  min-height: 54px;
+  min-height: 40px;
   margin: 0 auto;
   padding: 4px 22px;
-}
-.gfp-header-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: inherit;
-  text-decoration: none;
-}
-.gfp-header-brand img {
-  display: block;
-  width: 56px;
-  height: 44px;
-  object-fit: contain;
 }
 .gfp-header-preview {
   max-width: 74px;
@@ -107,6 +94,7 @@
   letter-spacing: normal;
   text-align: center;
 }
+.tab-panel[hidden] { display: none !important; }
 @media (max-width: 900px) {
   .gfp-header .gfp-header-title { font-size: 26px; }
 }
@@ -115,8 +103,7 @@
   .gfp-header .gfp-header-title { padding-inline: 16px; font-size: clamp(1.05rem, 5.8vw, 1.5rem); }
 }
 @media (max-width: 520px) {
-  .gfp-header-top { gap: 8px; min-height: 46px; }
-  .gfp-header-brand img { width: 44px; height: 36px; }
+  .gfp-header-top { grid-template-columns: minmax(0, 1fr); gap: 8px; min-height: 40px; }
   .gfp-header-preview, .gfp-header-home span { display: none; }
   .gfp-header .nav-tabs { gap: 2px; }
   .gfp-header .nav-tabs a, .gfp-header .nav-tabs button { padding: 5px; }

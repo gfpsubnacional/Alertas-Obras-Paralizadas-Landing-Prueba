@@ -27,7 +27,7 @@ Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Per
 - Indicadores clave que se actualizan según los filtros activos.
 - Panel de obra con datos generales, ejecución física y financiera, enlaces a INFOBRAS, Invierte.pe y SSI, y opciones para compartir.
 - Seguimiento satelital con Google, capturas históricas verificadas de Google Earth e imágenes históricas Esri cuando existen versiones diferenciables.
-- Priorización de las 50 obras con mayor costo actualizado de inversión.
+- La sección de priorización de las 50 obras de mayor costo se conserva oculta en esta versión de prueba.
 - Sección Descargables con documentos de referencia e historial mensual de bases y reportes.
 
 ## Uso
