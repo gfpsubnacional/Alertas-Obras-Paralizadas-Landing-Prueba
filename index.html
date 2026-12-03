@@ -26,20 +26,26 @@
   </script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="assets/inicio/inicio.css?v=20261203">
+  <link rel="stylesheet" href="assets/encabezado.css?v=20261203-header1">
   <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"WebSite","name":"Alertas Tempranas de Paralización de Obras Públicas en el Perú","url":"https://gfpsubnacional.github.io/Alertas-Obras-Paralizadas-Landing-Prueba/","inLanguage":"es-PE","description":"Herramienta de consulta pública para visualizar el riesgo estimado de paralización y dar seguimiento a obras públicas paralizadas en el Perú.","publisher":{"@type":"Organization","name":"Programa GFP Subnacional","url":"https://www.gfpsubnacional.pe/"}}
   </script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="wordmark" href="./" aria-label="GFP Subnacional, inicio"><img src="assets/GFP.png" width="140" height="112" alt="GFP: Suiza apoyando al Perú"><span class="preview-label">VERSIÓN DE PRUEBA</span></a>
-      <nav class="main-nav" aria-label="Navegación principal">
-        <a href="#herramienta">La herramienta</a><a href="#como-usarla">Cómo usarla</a><a href="#metodologia">Metodología</a><a href="#equipo">Equipo</a>
+  <header class="gfp-header">
+    <div class="gfp-header-top">
+      <a class="gfp-header-brand" href="./" aria-label="GFP Subnacional, inicio"><img src="assets/logo-gfp-blanco.png" width="114" height="90" alt="GFP: Suiza apoyando al Perú"><span class="gfp-header-preview">VERSIÓN DE PRUEBA</span></a>
+      <nav aria-label="Navegación principal">
+        <ul class="nav-tabs">
+          <li><a class="gfp-header-home active" href="./" aria-current="page" aria-label="Página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a href="aplicativo.html">Dashboard</a></li>
+          <li><a href="aplicativo.html?vista=priorizacion">Priorización</a></li>
+          <li><a href="aplicativo.html?vista=descargables">Descargables</a></li>
+        </ul>
       </nav>
-      <a class="button button-small" href="aplicativo.html">Entrar al aplicativo</a>
     </div>
+    <p class="gfp-header-title">Alertas Tempranas de Obras Públicas Paralizadas en el Perú</p>
   </header>
   <main id="contenido">
     <section class="hero" aria-labelledby="hero-title">

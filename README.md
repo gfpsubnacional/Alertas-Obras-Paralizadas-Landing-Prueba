@@ -8,6 +8,7 @@ Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Per
 
 - `index.html`: página de inicio que presenta la herramienta, sus usos, metodología y equipo.
 - `aplicativo.html`: dashboard interactivo; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
+- `assets/encabezado.css`: estilo común de la portada y del aplicativo, basado en el encabezado azul del dashboard. La casita «Inicio» vuelve a la portada.
 - `assets/inicio/`: estilos, mapa ligero, fotografías del equipo extraídas de los dos estudios y capturas reales del aplicativo. Ver su archivo de procedencia.
 - `assets/`: datos del mapa, fechas declaradas, geometrías, logos y capturas históricas verificadas.
 - `BD_OBRAS_PARALIZADAS_SEPTIEMBRE_2026.xlsx`: base vigente, 1.121 obras y 58 columnas; solo base mensual y Diccionario.
