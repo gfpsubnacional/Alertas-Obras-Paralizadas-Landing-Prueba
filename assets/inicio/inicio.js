@@ -44,7 +44,7 @@
       const content = document.createElement('div');
       const label = document.createElement('span'); label.textContent = 'Probabilidad estimada';
       const score = document.createElement('strong'); score.textContent = format.format(probability) + '%';
-      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review3&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
+      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review4&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
       content.append(label,score,link);
       marker.bindPopup(content,{closeButton:true,autoPan:true}).addTo(map);
     });
@@ -52,8 +52,6 @@
     function fitMap() {map.invalidateSize();map.fitBounds(bounds,{padding:[16,15],animate:false});}
     fitMap();
     if ('ResizeObserver' in window) new ResizeObserver(fitMap).observe(element);
-    map.on('popupopen', () => {document.getElementById('map-prompt').hidden=true;});
-    map.on('popupclose', () => {document.getElementById('map-prompt').hidden=false;});
   }
   renderPreviewMap().catch(() => {
     document.getElementById('preview-map').hidden = true;
