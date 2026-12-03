@@ -1,5 +1,20 @@
 (() => {
   'use strict';
+  const hero = document.querySelector('.hero');
+  const header = document.querySelector('.gfp-header');
+  const mapNotes = [...document.querySelector('.hero-map').children].filter(element => !element.classList.contains('map-stage'));
+  function sizeHero() {
+    hero.style.setProperty('--hero-header-height', Math.ceil(header.getBoundingClientRect().height) + 'px');
+    hero.style.setProperty('--hero-map-notes-height', Math.ceil(mapNotes.reduce((height, element) => height + element.getBoundingClientRect().height, 2)) + 'px');
+  }
+  sizeHero();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(sizeHero);
+    [header, ...mapNotes].forEach(element => observer.observe(element));
+  }
+  window.addEventListener('resize', sizeHero, {passive:true});
+  if (document.fonts) document.fonts.ready.then(sizeHero);
+
   const guideTabs = [...document.querySelectorAll('[data-guide]')];
   function selectGuide(tab, focus = false) {
     guideTabs.forEach(button => {
@@ -44,7 +59,7 @@
       const content = document.createElement('div');
       const label = document.createElement('span'); label.textContent = 'Probabilidad estimada';
       const score = document.createElement('strong'); score.textContent = format.format(probability) + '%';
-      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review4&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
+      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review5&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
       content.append(label,score,link);
       marker.bindPopup(content,{closeButton:true,autoPan:true}).addTo(map);
     });
