@@ -77,9 +77,9 @@
       object-fit: contain;
     }
 
-    .brand-logo.gfp { width: 94px; height: 52px; }
-    .brand-logo.seco { width: 112px; height: 50px; }
-    .brand-logo.basel { width: 182px; height: 46px; }
+    .brand-logo.gfp { width: 92px; height: 54px; }
+    .brand-logo.seco { width: 150px; height: 56px; }
+    .brand-logo.basel { width: 190px; height: 42px; }
 
     .brand-title {
       position: absolute;
@@ -2921,10 +2921,29 @@
     #tab-dashboard main>.dashboard-grid{margin-top:0;margin-bottom:0}
     #tab-dashboard main>.filter-status.active{margin-top:14px;margin-bottom:0}
     #tab-dashboard main>.kpi-grid{margin-top:14px;margin-bottom:0}
+
+    .navbar{left:0;right:0;width:100%;min-height:60px;align-items:center;justify-content:space-between;gap:16px}
+    .navbar .brand-logos{width:auto;flex:0 1 auto;gap:12px;overflow:visible}
+    .navbar .nav-tabs{width:auto;flex:0 0 auto}
+    .hero-blue{padding-top:70px!important}
+    @media(max-width:760px){
+      .navbar{left:0;right:0;width:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:4px 12px}
+      .navbar .brand-logos{width:auto;max-width:100%;justify-content:center;gap:6px;overflow:visible}
+      .navbar .brand-logo.gfp{width:54px;height:34px}
+      .navbar .brand-logo.basel{width:116px;height:28px}
+      .navbar .brand-logo.seco{width:92px;height:36px}
+      .navbar .nav-tabs{width:auto;justify-content:center;gap:3px}
+      .hero-blue{padding-top:88px!important}
+    }
   </style>
 </head>
 <body class="loading-kpis">
   <nav class="navbar" aria-label="Navegación principal">
+    <div class="brand-logos" role="group" aria-label="Instituciones colaboradoras">
+      <img class="brand-logo gfp" src="assets/logo-gfp-blanco.png" alt="GFP Subnacional">
+      <img class="brand-logo basel" src="assets/logo-basel-blanco.png" alt="Basel Institute on Governance">
+      <img class="brand-logo seco" src="assets/logo-seco-embajada-blanco.png" alt="Embajada de Suiza en el Perú y SECO">
+    </div>
     <ul class="nav-tabs">
       <li><button class="active" data-tab="dashboard" type="button">Dashboard</button></li>
       <li><button data-tab="priorizacion" type="button">Priorización</button></li>
