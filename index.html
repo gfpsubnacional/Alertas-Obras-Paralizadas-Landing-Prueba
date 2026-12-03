@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Alertas de Obras Públicas Paralizadas</title>
+  <title>Alertas tempranas de Obras Públicas Paralizadas</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -77,9 +77,9 @@
       object-fit: contain;
     }
 
-    .brand-logo.gfp { width: 92px; height: 54px; }
-    .brand-logo.seco { width: 150px; height: 56px; }
-    .brand-logo.basel { width: 190px; height: 42px; }
+    .brand-logo.gfp { width: 94px; height: 52px; }
+    .brand-logo.seco { width: 112px; height: 50px; }
+    .brand-logo.basel { width: 182px; height: 46px; }
 
     .brand-title {
       position: absolute;
@@ -2922,28 +2922,25 @@
     #tab-dashboard main>.filter-status.active{margin-top:14px;margin-bottom:0}
     #tab-dashboard main>.kpi-grid{margin-top:14px;margin-bottom:0}
 
-    .navbar{left:0;right:0;width:100%;min-height:60px;align-items:center;justify-content:space-between;gap:16px}
-    .navbar .brand-logos{width:auto;flex:0 1 auto;gap:12px;overflow:visible}
-    .navbar .nav-tabs{width:auto;flex:0 0 auto}
-    .hero-blue{padding-top:70px!important}
+    .navbar{position:relative;top:auto;right:auto;bottom:auto;left:auto;width:auto;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 22px;background:var(--gfp-blue);border:0;z-index:20}
+    .navbar .app-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:1 1 auto;min-width:0;max-width:100%;margin:0;color:#fff;font-size:clamp(1.05rem,1.8vw,1.5rem);font-weight:800;line-height:1.1;text-align:left}
+    .navbar .nav-tabs{width:auto;flex:0 0 auto;justify-content:flex-end;gap:4px}
+    .navbar .nav-tabs button{color:#fff}
+    .navbar .nav-tabs button.active{background:#2c527e}
+    .hero-blue{padding:12px 24px 10px!important}
+    .map-note.map-note-below{position:static;inset:auto;display:block;width:auto;margin:10px 10px 0;padding:4px 8px;line-height:1.4;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
+    @media(max-width:900px){.navbar{gap:12px;padding:10px 14px}.navbar .app-title{font-size:clamp(1rem,2.1vw,1.35rem)}.navbar .nav-tabs button{padding:6px 7px;font-size:.75rem}}
     @media(max-width:760px){
-      .navbar{left:0;right:0;width:auto;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:4px 12px}
-      .navbar .brand-logos{width:auto;max-width:100%;justify-content:center;gap:6px;overflow:visible}
-      .navbar .brand-logo.gfp{width:54px;height:34px}
-      .navbar .brand-logo.basel{width:116px;height:28px}
-      .navbar .brand-logo.seco{width:92px;height:36px}
+      .navbar{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:6px;padding:8px 12px}
+      .navbar .app-title{width:100%;font-size:clamp(.95rem,4.5vw,1.1rem);text-align:center}
       .navbar .nav-tabs{width:auto;justify-content:center;gap:3px}
-      .hero-blue{padding-top:88px!important}
+      .hero-blue{padding:12px 16px 10px!important}
     }
   </style>
 </head>
 <body class="loading-kpis">
   <nav class="navbar" aria-label="Navegación principal">
-    <div class="brand-logos" role="group" aria-label="Instituciones colaboradoras">
-      <img class="brand-logo gfp" src="assets/logo-gfp-blanco.png" alt="GFP Subnacional">
-      <img class="brand-logo basel" src="assets/logo-basel-blanco.png" alt="Basel Institute on Governance">
-      <img class="brand-logo seco" src="assets/logo-seco-embajada-blanco.png" alt="Embajada de Suiza en el Perú y SECO">
-    </div>
+    <h1 class="app-title">Alertas tempranas de Obras Públicas Paralizadas en el Perú</h1>
     <ul class="nav-tabs">
       <li><button class="active" data-tab="dashboard" type="button">Dashboard</button></li>
       <li><button data-tab="priorizacion" type="button">Priorización</button></li>
@@ -2952,11 +2949,6 @@
   </nav>
 
   <section id="tab-dashboard" class="tab-panel active">
-    <div class="hero-blue">
-      <h1>Alertas de Obras Públicas Paralizadas en el Perú</h1>
-      <p>Base del modelo: noviembre de 2026 · Seguimiento de obras públicas.</p>
-    </div>
-
     <div class="universe-selector" aria-label="Secciones de obras">
       <div class="universe-buttons">
         <button type="button" data-universe="modelo" aria-pressed="true">Alertas</button>
@@ -3129,6 +3121,8 @@
             <div class="chart-bars" id="causes-chart"></div>
           </section>
         </div>
+
+        <p class="map-note map-note-below" id="model-base-note">Base del modelo: noviembre de 2026 · Seguimiento de obras públicas.</p>
 
         <div class="filter-status" id="filter-status" aria-live="polite">
           <div class="filter-status-main">
@@ -3570,7 +3564,7 @@
       document.querySelector('label[for="causa"]').textContent = "Causa principal";
       document.querySelector('#kpi-obras + .label').textContent = model ? "Obras analizadas por el modelo" : "Obras paralizadas";
       document.querySelector('#causes-chart').previousElementSibling.textContent = "Causas de paralización";
-      document.querySelector('#tab-dashboard .hero-blue p').textContent = model
+      document.getElementById('model-base-note').textContent = model
         ? "Base del modelo: noviembre de 2026 · Seguimiento de obras públicas."
         : "Corte: Setiembre 2026 · 1120 obras paralizadas";
       document.querySelector('.peru-map').setAttribute('aria-label', model ? 'Mapa de obras analizadas por el modelo' : 'Mapa de obras públicas paralizadas');
