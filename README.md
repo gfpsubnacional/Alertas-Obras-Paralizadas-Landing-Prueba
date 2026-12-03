@@ -1,10 +1,14 @@
 # Alertas de Obras Públicas Paralizadas
 
-Versión canónica del dashboard de GFP Subnacional para identificar y monitorear obras públicas paralizadas en el Perú. La aplicación se publica directamente desde este repositorio mediante GitHub Pages.
+**Repositorio de prueba de la nueva página de inicio.** La publicación del aplicativo original permanece separada. La portada de prueba solicita a los buscadores que no la indexen.
+
+Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Permite revisar el diseño y la navegación en GitHub Pages antes de trasladar los cambios al repositorio original.
 
 ## Contenido
 
-- `index.html`: dashboard principal.
+- `index.html`: página de inicio que presenta la herramienta, sus usos, metodología y equipo.
+- `aplicativo.html`: dashboard interactivo; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
+- `assets/inicio/`: estilos, mapa ligero, fotografías del equipo extraídas de los dos estudios y capturas reales del aplicativo. Ver su archivo de procedencia.
 - `assets/`: datos del mapa, fechas declaradas, geometrías, logos y capturas históricas verificadas.
 - `BD_OBRAS_PARALIZADAS_SEPTIEMBRE_2026.xlsx`: base vigente, 1.121 obras y 58 columnas; solo base mensual y Diccionario.
 - `ALERTAS-OP-MAY26.xlsx` y `base_op_julio_final.xlsx`: bases históricas.
@@ -27,7 +31,7 @@ Versión canónica del dashboard de GFP Subnacional para identificar y monitorea
 
 ## Uso
 
-Abrir `index.html` en el navegador. La rama `main` contiene la única versión vigente para publicación.
+La URL principal abre la portada. Sus botones llevan al aplicativo; allí, «Inicio» permite volver. Los enlaces antiguos a obras compartidas desde la raíz redirigen automáticamente a su ficha en `aplicativo.html`. La rama `main` contiene la única versión vigente para publicación.
 
 ## Corte vigente
 

@@ -1,0 +1,4920 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alertas Tempranas de Obras Públicas Paralizadas</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Explora el mapa de riesgo de paralización de obras públicas en el Perú, consulta obras paralizadas y revisa sus fuentes y documentos técnicos.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --gfp-red: #d21e25;
+      --gfp-blue: #152c53;
+      --gfp-accent: #1c4574;
+      --ink: #1f2130;
+      --muted: #667085;
+      --line: #d8dee8;
+      --surface: #f4f6f9;
+      --white: #ffffff;
+      --amber: #f59e0b;
+      --green: #1f9d63;
+      --danger: #c62828;
+      --sky: #2f80ed;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Hind, "Segoe UI", Arial, sans-serif;
+      background: var(--surface);
+    }
+
+    button, select, input, textarea, .leaflet-container {
+      font: inherit;
+    }
+
+    .navbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px 24px 10px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 420px;
+      color: var(--gfp-blue);
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .brand-logos {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .brand-logos a {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .brand-logo {
+      display: block;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    .brand-logo.gfp { width: 94px; height: 52px; }
+    .brand-logo.seco { width: 112px; height: 50px; }
+    .brand-logo.basel { width: 182px; height: 46px; }
+
+    .brand-title {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--gfp-accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .nav-tabs button:hover,
+    .nav-tabs button.active {
+      color: var(--white);
+      background: var(--gfp-accent);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .hero-red {
+      background: var(--gfp-red);
+      color: var(--white);
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .hero-red.empty {
+      min-height: 34px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .hero-blue {
+      background: var(--gfp-blue);
+      color: var(--white);
+      padding: 26px 28px 30px;
+      text-align: center;
+    }
+
+    .hero-blue h1,
+    .hero-blue h2 {
+      margin: 0 auto 8px;
+      max-width: 1040px;
+      font-size: clamp(1.7rem, 3vw, 2.55rem);
+      line-height: 1.1;
+    }
+
+    .hero-blue p {
+      max-width: 1080px;
+      margin: 0 auto;
+      color: #eef4ff;
+      line-height: 1.55;
+    }
+
+    .layout-dashboard {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .well-panel,
+    .panelbox,
+    .value-box,
+    .table-panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(21, 44, 83, 0.08);
+    }
+
+    .well-panel {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(175px, 1.25fr) repeat(6, minmax(118px, 1fr)) minmax(132px, 0.8fr);
+      gap: 8px;
+      align-items: end;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      color: var(--gfp-blue);
+      font-size: 1.04rem;
+      line-height: 1.2;
+    }
+
+    .filter-field {
+      min-width: 0;
+    }
+
+    .filters-title {
+      margin-bottom: -4px;
+    }
+
+    label {
+      display: block;
+      margin: 0 0 6px;
+      color: #334155;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    select,
+    input[type="search"] {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: #253044;
+      padding: 7px 9px;
+    }
+
+    input[type="search"]::placeholder {
+      color: #94a3b8;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: var(--white);
+      background: var(--gfp-red);
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .btn-block {
+      width: 100%;
+      white-space: normal;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    .filter-action {
+      align-self: end;
+    }
+
+    .btn.secondary {
+      background: var(--gfp-accent);
+    }
+
+    .filter-status {
+      display: none;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #f0c66b;
+      border-left: 5px solid var(--amber);
+      border-radius: 8px;
+      background: #fff8e8;
+      color: #654405;
+      box-shadow: 0 8px 22px rgba(21, 44, 83, 0.06);
+    }
+
+    .filter-status.active {
+      display: flex;
+      margin-bottom: 16px;
+    }
+
+    .filter-status-main {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .filter-status strong {
+      color: #553900;
+      white-space: nowrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #fff;
+      border: 1px solid #f0d492;
+      color: #6c4a00;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .value-box {
+      min-height: 128px;
+      padding: 16px;
+      border-left: 5px solid var(--gfp-accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .value-box .number {
+      margin: 0;
+      color: var(--gfp-blue);
+      font-size: 2.05rem;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .value-box .number.compact {
+      font-size: 1.84rem;
+    }
+
+    body.loading-kpis .kpi-grid .number {
+      visibility: hidden;
+    }
+
+    .value-box .label {
+      margin: 9px 0 4px;
+      color: #39455f;
+      font-size: 0.78rem;
+      line-height: 1.15;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .value-box .sub {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.2;
+    }
+
+    .value-box .source-note {
+      margin-top: 3px;
+      font-size: 0.74rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .panelbox,
+    .table-panel {
+      padding: 18px;
+    }
+
+    .map-wrap {
+      min-height: 660px;
+    }
+
+    .peru-map {
+      position: relative;
+      min-height: 660px;
+      border-radius: 8px;
+      overflow: hidden;
+      clip-path: inset(0 round 8px);
+      contain: layout paint;
+      isolation: isolate;
+      background: #d7e2e9;
+      border: 1px solid #cbd5e1;
+    }
+
+    .leaflet-map {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .map-toolbar {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      display: flex;
+      gap: 7px;
+      padding: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.94);
+      z-index: 500;
+    }
+
+    .map-layer-btn {
+      min-height: 30px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: var(--gfp-blue);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .map-layer-btn.active {
+      color: #fff;
+      border-color: var(--gfp-accent);
+      background: var(--gfp-accent);
+    }
+
+    .map-control-group {
+      position: absolute;
+      left: 16px;
+      bottom: 82px;
+      display: grid;
+      gap: 8px;
+      z-index: 500;
+    }
+
+    .map-fullscreen-btn,
+    .map-reset-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 0;
+      color: var(--gfp-blue);
+      background: rgba(255,255,255,0.96);
+      box-shadow: 0 8px 20px rgba(21, 44, 83, 0.14);
+      cursor: pointer;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .peru-map.fullscreen-map {
+      position: fixed;
+      inset: 14px;
+      min-height: auto;
+      border-radius: 8px;
+      z-index: 2000;
+      box-shadow: 0 28px 90px rgba(0,0,0,0.38);
+    }
+
+    .map-legend {
+      max-width: min(240px, calc(100% - 32px));
+      position: absolute;
+      left: 16px;
+      top: 70px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      z-index: 500;
+    }
+    .map-legend-toggle{display:none}
+    .map-legend-swatches{display:inline-flex;align-items:center;gap:2px;margin-left:2px}
+    .map-legend-swatch{width:8px;height:8px;border:1px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #64748b60}
+    .map-legend-close{display:none}
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 5px 0;
+      color: #344054;
+    }
+    .map-legend.probability-legend{background:#fff;padding:11px 13px;font-size:13px;line-height:1.35;box-shadow:0 2px 8px #102b4820}
+    .probability-legend strong{display:block;margin-bottom:8px;color:#17365b;font-size:13px;line-height:1.35}
+    .probability-legend .legend-row{margin:6px 0;color:#243b53;font-weight:600;white-space:nowrap}
+    .probability-legend .dot{width:11px;height:11px;flex:0 0 11px}
+
+    .map-popup {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(390px, 39%);
+      height: 100%;
+      overflow: hidden;
+      display: none;
+      padding: 10px 11px 12px;
+      border: 0;
+      border-left: 1px solid #b8c4d6;
+      border-top: 5px solid var(--gfp-red);
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: -16px 0 28px rgba(21, 44, 83, 0.18);
+      z-index: 500;
+    }
+
+    .map-popup.active {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+    }
+
+    .map-popup h4 {
+      display: block;
+      margin: 0 30px 6px 0;
+      padding: 10px 11px;
+      box-sizing: border-box;
+      height: 92px;
+      border: 1px solid #dce8f5;
+      border-left: 4px solid #6ea8df;
+      border-radius: 6px;
+      color: var(--gfp-blue);
+      background: #edf5fd;
+      font-size: 0.91rem;
+      line-height: 1.16;
+      text-align: justify;
+      text-align-last: left;
+      text-wrap: pretty;
+      hyphens: none;
+      overflow-wrap: break-word;
+      word-break: normal;
+      overflow: hidden;
+    }
+
+    .map-popup h4.title-truncated {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 5;
+    }
+
+    .map-popup p {
+      margin: 0 0 5px;
+      min-height: 0;
+      color: var(--muted);
+      font-size: 0.68rem;
+      line-height: 1.22;
+    }
+
+    .map-popup-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      color: var(--gfp-blue);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .popup-facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+      gap: 3px 6px;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .popup-section-title {
+      grid-column: 1 / -1;
+      margin: 7px 0 2px;
+      padding: 0 0 4px;
+      border-bottom: 1px solid #dce5f0;
+      color: var(--gfp-blue);
+      font-size: 0.7rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .popup-facts .popup-section-title:first-child {
+      margin-top: 1px;
+    }
+
+    .popup-fact {
+      display: block;
+      grid-column: 1 / -1;
+      min-height: 25px;
+      box-sizing: border-box;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: #f2f6fb;
+      color: #334155;
+      font-size: 0.68rem;
+      line-height: 1.16;
+    }
+
+    .popup-fact.identity {
+      background: #eaf4ff;
+      border-left: 3px solid #6ea8df;
+    }
+
+    .popup-fact.status {
+      background: #f1f4f7;
+      border-left: 3px solid #9aa9bb;
+    }
+
+    .popup-fact.compact,
+    .popup-fact.half {
+      grid-column: auto;
+    }
+
+    .popup-fact.half {
+      padding-left: 6px;
+      padding-right: 5px;
+      font-size: 0.64rem;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .popup-fact.compact {
+      white-space: nowrap;
+    }
+
+    .popup-fact.half span {
+      white-space: normal;
+    }
+
+    .popup-fact.half strong {
+      white-space: normal;
+    }
+
+    .popup-fact span {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .popup-fact span::after {
+      content: ": ";
+    }
+
+    .popup-fact strong {
+      color: #24324a;
+      font-weight: 800;
+    }
+
+    .popup-link-fact {
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 5px;
+      margin-top: 0;
+      padding: 6px;
+      border: 1px solid #c8d6ea;
+      background: #e8f0fb;
+    }
+
+    .popup-links-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-column: 1 / -1;
+      gap: 0;
+      min-width: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #c8d6ea;
+      border-radius: 5px;
+      background: #eaf2fc;
+    }
+
+    .popup-links-row .popup-link-fact {
+      display: grid;
+      grid-column: auto;
+      grid-template-rows: minmax(2.4em, auto) 29px;
+      gap: 4px;
+      min-width: 0;
+      min-height: 64px;
+      margin: 0;
+      padding: 5px 4px 5px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      text-align: left;
+    }
+
+    .popup-links-row .popup-link-fact + .popup-link-fact {
+      margin-top: 0;
+      border-left: 1px solid #c8d6ea;
+    }
+
+    .popup-links-row .popup-link-fact span {
+      display: -webkit-box;
+      align-self: center;
+      overflow: hidden;
+      padding: 0 1px;
+      overflow-wrap: break-word;
+      word-break: normal;
+      color: #64748b;
+      font-size: 0.59rem;
+      font-weight: 800;
+      line-height: 1.08;
+      text-align: left;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .popup-links-row .popup-link-fact span::after { content: ""; }
+
+    .popup-link-fact + .popup-link-fact {
+      margin-top: 2px;
+    }
+
+    .popup-link-fact strong {
+      display: inline-flex;
+      margin-top: 0;
+    }
+
+    .popup-link-fact a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--gfp-accent);
+      text-decoration: none;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .popup-links-row .popup-link-fact a {
+      align-self: end;
+      width: 100%;
+      min-height: 29px;
+      box-sizing: border-box;
+      padding: 4px 3px;
+      border-radius: 5px;
+      font-size: 0.68rem;
+    }
+
+    .satellite-action {
+      width: 100%;
+      margin: 0;
+      min-height: 40px;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .popup-action-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px;
+      gap: 6px;
+      align-items: stretch;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #dce5f0;
+    }
+
+    .share-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0;
+      border: 1px solid #c8d6ea;
+      border-radius: 7px;
+      color: var(--gfp-blue);
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .popup-action-row .share-action {
+      width: 100%;
+      min-height: 40px;
+      color: var(--gfp-blue);
+    }
+
+    .share-action svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.4;
+    }
+
+    .share-action.copied {
+      border-color: #27ae60;
+      color: #0f5132;
+      background: #edfdf4;
+    }
+
+    .share-action .share-icon {
+      display: block;
+    }
+
+    /* Panel de obra: diseño institucional compacto y estable. */
+    .map-popup {
+      width: min(420px, 41%);
+      padding: 9px 10px 11px;
+      border-left-color: #c8d7e8;
+      background: rgba(255, 255, 255, 0.985);
+    }
+
+    .map-popup.active {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .popup-header {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 9px;
+      align-items: center;
+      min-height: 88px;
+      margin-bottom: 2px;
+      padding: 3px 2px 4px;
+    }
+
+    .popup-project-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      color: #0e568d;
+      background: #dceefd;
+    }
+
+    .popup-project-icon svg {
+      width: 27px;
+      height: 27px;
+      stroke-width: 2.25;
+    }
+
+    .popup-heading {
+      min-width: 0;
+    }
+
+    .map-popup .popup-heading h4 {
+      height: 68px;
+      margin: 0 28px 2px 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 0.91rem;
+      line-height: 1.14;
+    }
+
+    .map-popup .popup-heading p {
+      margin: 0;
+      color: #58708f;
+      font-size: 0.66rem;
+      line-height: 1.16;
+    }
+
+    .map-popup-close {
+      top: 9px;
+      right: 9px;
+      width: 28px;
+      height: 28px;
+      border-color: #c5d7eb;
+      background: #f7fbff;
+      font-size: 0.88rem;
+    }
+
+    .popup-facts {
+      gap: 3px 6px;
+    }
+
+    .popup-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 29px;
+      margin: 5px 0 2px;
+      padding: 4px 8px;
+      box-sizing: border-box;
+      border: 0;
+      border-radius: 5px;
+      color: #fff;
+      background: #0e568d;
+      font-size: 0.75rem;
+      line-height: 1;
+    }
+
+    .popup-facts .popup-section-title:first-child {
+      margin-top: 0;
+    }
+
+    .popup-section-title svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      stroke-width: 2.3;
+    }
+
+    .popup-fact {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr);
+      align-items: stretch;
+      min-height: 29px;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-left: 0;
+      border-radius: 6px;
+      font-size: 0.65rem;
+      line-height: 1.08;
+    }
+
+    .popup-fact.half {
+      padding: 0;
+      font-size: 0.63rem;
+    }
+
+    .popup-fact-icon {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      color: #0e568d;
+      background: rgba(94, 164, 222, 0.12);
+    }
+
+    .popup-fact-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.25;
+    }
+
+    .popup-fact-content {
+      display: grid;
+      grid-template-columns: minmax(82px, 0.42fr) minmax(0, 1fr);
+      gap: 5px;
+      align-items: center;
+      min-width: 0;
+      padding: 4px 7px;
+    }
+
+    .popup-fact.half .popup-fact-content,
+    .popup-fact.full-detail .popup-fact-content {
+      grid-template-columns: 1fr;
+      gap: 1px;
+      align-content: center;
+    }
+
+    .popup-fact.full-detail {
+      min-height: 36px;
+    }
+
+    .popup-fact-label {
+      color: #52647e;
+      font-weight: 700;
+    }
+
+    .popup-fact-label::after {
+      content: "";
+    }
+
+    .popup-fact > .popup-fact-icon::after,
+    .popup-fact > .popup-fact-content::after {
+      content: "";
+    }
+
+    .popup-fact strong {
+      min-width: 0;
+      color: #18345f;
+      font-size: 0.69rem;
+      font-weight: 900;
+      overflow-wrap: break-word;
+    }
+
+    .popup-fact.identity {
+      border-color: #d8e9f8;
+      border-left: 0;
+      background: #edf6ff;
+    }
+
+    .popup-fact.status-money,
+    .popup-fact.status-progress {
+      border-color: #c8eadc;
+      background: #effaf6;
+    }
+
+    .popup-fact.status-money .popup-fact-icon,
+    .popup-fact.status-progress .popup-fact-icon {
+      color: #07966a;
+      background: #dcf5eb;
+    }
+
+    .popup-fact.status-balance {
+      border-color: #f4dfaa;
+      background: #fff8e8;
+    }
+
+    .popup-fact.status-balance .popup-fact-icon {
+      color: #ad6800;
+      background: #fff0c7;
+    }
+
+    .popup-fact.status-time,
+    .popup-fact.status-cause {
+      border-color: #f1d2d2;
+      background: #fff2f2;
+    }
+
+    .popup-fact.status-time .popup-fact-icon,
+    .popup-fact.status-cause .popup-fact-icon {
+      color: #b4232d;
+      background: #fde2e2;
+    }
+
+    .popup-fact.status-population {
+      border-color: #d8e9f8;
+      background: #edf6ff;
+    }
+
+    .popup-links-row {
+      gap: 6px;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .popup-links-row .popup-link-fact {
+      grid-template-rows: minmax(2.5em, auto) 29px;
+      gap: 4px;
+      min-height: 64px;
+      padding: 5px;
+      border: 1px solid #c8dced;
+      border-radius: 6px;
+      background: #edf6ff;
+    }
+
+    .popup-links-row .popup-link-fact + .popup-link-fact {
+      border-left: 1px solid #c8dced;
+    }
+
+    .popup-links-row .popup-link-fact span {
+      align-self: start;
+      color: #425b7b;
+      font-size: 0.58rem;
+      line-height: 1.08;
+    }
+
+    .popup-links-row .popup-link-fact > .popup-link-label {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 13px;
+      gap: 3px;
+      align-items: start;
+      overflow: visible;
+      -webkit-line-clamp: unset;
+    }
+
+    .popup-link-label > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .popup-link-label svg {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.4;
+    }
+
+    .popup-links-row .popup-link-fact a {
+      min-height: 29px;
+      background: #0e568d;
+      font-size: 0.68rem;
+    }
+
+    .popup-action-row {
+      grid-template-columns: minmax(0, 1fr) 44px;
+      gap: 7px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top-color: #d8e4f1;
+    }
+
+    .satellite-action {
+      display: grid;
+      grid-template-columns: 19px minmax(0, 1fr) 16px;
+      gap: 7px;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: #0e568d;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .satellite-action svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.35;
+    }
+
+    .popup-action-row .share-action {
+      min-height: 44px;
+      border-color: #bcd3e9;
+      background: #f3f8fd;
+    }
+
+    @media (max-width: 760px) {
+      .peru-map:has(.map-popup.active) {
+        min-height: 720px;
+      }
+
+      .peru-map .map-popup {
+        width: min(390px, 100%);
+      }
+    }
+
+    .share-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.38);
+    }
+
+    .share-dialog.active { display: grid; }
+
+    .share-dialog-card {
+      position: relative;
+      width: min(430px, calc(100vw - 32px));
+      padding: 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 22px 60px rgba(15, 23, 42, 0.24);
+    }
+
+    .share-dialog-card h3 { margin: 0 34px 5px 0; color: var(--gfp-blue); font-size: 1.05rem; }
+    .share-dialog-card > p { margin: 0 0 16px; color: #64748b; font-size: 0.8rem; line-height: 1.35; }
+
+    .share-dialog-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--gfp-blue);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .share-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+    .share-option {
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #334155;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.66rem;
+      text-decoration: none;
+    }
+
+    .share-option-icon {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #c8d6ea;
+      border-radius: 50%;
+      color: var(--gfp-blue);
+      background: #eef5fd;
+      font-size: 0.92rem;
+      font-weight: 900;
+      transition: transform 120ms ease, background 120ms ease;
+    }
+
+    .share-option:hover .share-option-icon,
+    .share-option:focus .share-option-icon { transform: translateY(-2px); background: #dceafa; }
+    .share-option svg { width: 20px; height: 20px; }
+    .share-dialog-status { min-height: 18px; margin-top: 12px; color: #0f6b3d; font-size: 0.74rem; font-weight: 800; text-align: center; }
+
+    @media (max-width: 520px) {
+      .share-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      border-radius: 999px;
+    }
+
+    .map-note {
+      position: absolute;
+      left: 28px;
+      right: calc(min(390px, 39%) + 42px);
+      bottom: 10px;
+      margin: 0;
+      padding: 4px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.72);
+      border-radius: 8px;
+      color: #24324a;
+      background: rgba(255,255,255,0.94);
+      box-shadow: 0 10px 22px rgba(21, 44, 83, 0.12);
+      font-size: 0.6rem;
+      line-height: 1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 500;
+    }
+
+    .chart-bars {
+      display: grid;
+      gap: 13px;
+      margin-top: 4px;
+    }
+
+    .bar-item {
+      display: grid;
+      gap: 5px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #344054;
+      font-size: 0.88rem;
+      font-weight: 400;
+    }
+
+    .bar-head span:first-child {
+      font-weight: 400;
+    }
+
+    .bar-head span:last-child {
+      font-weight: 800;
+    }
+
+    .bar-track {
+      height: 13px;
+      border-radius: 999px;
+      background: #edf2f7;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--gfp-red), var(--amber));
+    }
+
+    .priority-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+
+    .priority-table th,
+    .priority-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #e5eaf1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .priority-table th {
+      color: var(--gfp-blue);
+      background: #f1f5fb;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .score {
+      display: inline-flex;
+      min-width: 38px;
+      min-height: 28px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      color: #fff;
+      background: var(--danger);
+      font-weight: 900;
+    }
+
+    .reports-area {
+      display: grid;
+      gap: 24px;
+      max-width: 1440px;
+      margin: 24px auto;
+      padding: 0 12px;
+    }
+
+    .report-section {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 22px rgba(21, 44, 83, 0.08);
+      overflow: hidden;
+    }
+
+    .report-section.reference {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.9fr) minmax(420px, 1.1fr);
+      align-items: stretch;
+      border-color: #c8d6ea;
+      background: linear-gradient(90deg, #f7fbff 0%, #fff 42%);
+    }
+
+    .report-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      background: #eef4ff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .reference .report-section-head {
+      align-items: flex-start;
+      padding: 24px;
+      background: transparent;
+      border-bottom: 0;
+      border-right: 1px solid #d8e3f2;
+    }
+
+    .report-section-head div {
+      display: grid;
+      gap: 8px;
+    }
+
+    .reference .report-section-head div,
+    .monthly-archive .report-section-head div {
+      gap: 10px;
+    }
+
+    .report-section-head span {
+      color: var(--gfp-red);
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .reference .report-section-head span,
+    .monthly-archive .report-section-head span {
+      margin-bottom: 4px;
+    }
+
+    .report-section-head h3 {
+      margin: 0;
+      color: var(--gfp-blue);
+      font-size: 1.12rem;
+    }
+
+    .reference .report-section-head h3 {
+      max-width: 460px;
+      font-size: 1.42rem;
+      line-height: 1.14;
+    }
+
+    .report-section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .reference .report-section-head p {
+      max-width: 520px;
+      margin-top: 6px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .downloads {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .downloads.key-documents {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      padding: 24px;
+    }
+
+    .download-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .download-card h3 {
+      margin: 0 0 8px;
+      color: var(--gfp-blue);
+    }
+
+    .download-card p {
+      color: var(--muted);
+      min-height: 45px;
+    }
+
+    .reference .download-card {
+      display: grid;
+      align-content: space-between;
+      min-height: 158px;
+      border-color: #d5dfec;
+      background: #fff;
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .month-card {
+      display: grid;
+      gap: 14px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcff;
+    }
+
+    .month-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .month-card h3 {
+      margin: 0;
+      color: var(--gfp-blue);
+    }
+
+    .month-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .month-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .monthly-archive .report-section-head {
+      background: #fff7ed;
+    }
+
+    .btn.unavailable,
+    .btn[aria-disabled="true"] {
+      pointer-events: none;
+      color: #64748b;
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .footer-simple {
+      margin-top: 22px;
+      padding: 20px;
+      text-align: center;
+      color: var(--gfp-blue);
+      background: #fff;
+      border-top: 1px solid var(--line);
+      font-weight: 700;
+    }
+
+    @media (max-width: 1180px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .well-panel {
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .report-section.reference {
+        grid-template-columns: 1fr;
+      }
+
+      .reference .report-section-head {
+        border-right: 0;
+        border-bottom: 1px solid #d8e3f2;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .navbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .brand {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .brand-logos {
+        flex-wrap: nowrap;
+        gap: 8px;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .brand-logo.gfp { width: 72px; height: 38px; }
+      .brand-logo.seco { width: 82px; height: 36px; }
+      .brand-logo.basel { width: 132px; height: 34px; }
+
+      .nav-tabs {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .map-wrap {
+        min-height: auto;
+      }
+
+      .peru-map {
+        min-height: 480px;
+      }
+
+      .well-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .layout-dashboard {
+        padding: 16px;
+      }
+
+      .kpi-grid,
+      .downloads,
+      .downloads.key-documents,
+      .month-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-red,
+      .hero-blue {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .filter-status {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .map-toolbar {
+        max-width: calc(100% - 32px);
+        flex-wrap: wrap;
+      }
+
+      .map-legend {
+        top: 114px;
+        display: none;
+        max-height: calc(100% - 166px);
+        overflow: auto;
+        z-index: 502;
+      }
+
+      .map-legend.is-open {
+        display: block;
+      }
+
+      .map-legend strong {
+        display: block;
+        margin: 0 22px 8px 0;
+      }
+
+      .map-legend-toggle {
+        position: absolute;
+        top: 72px;
+        left: 16px;
+        z-index: 501;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+        padding: 6px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        color: var(--gfp-blue);
+        background: rgba(255,255,255,.96);
+        box-shadow: 0 4px 12px rgba(21,44,83,.16);
+        cursor: pointer;
+        font: 700 13px/1 Arial,Helvetica,sans-serif;
+      }
+
+      .map-legend-toggle:focus-visible,
+      .map-legend-close:focus-visible {
+        outline: 3px solid #1474cc;
+        outline-offset: 2px;
+      }
+
+      .map-legend-close {
+        position: absolute;
+        top: 5px;
+        right: 6px;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        color: #17365b;
+        background: transparent;
+        cursor: pointer;
+        font: 700 19px/1 Arial,Helvetica,sans-serif;
+      }
+
+      .map-note {
+        left: 16px;
+        right: 16px;
+        width: auto;
+      }
+
+      .map-popup {
+        inset: 0 0 0 auto;
+        width: min(300px, 86%);
+        height: 100%;
+        border-left: 1px solid #b8c4d6;
+        border-top: 5px solid var(--gfp-red);
+      }
+
+    }
+
+    @media (max-width: 420px) {
+      .navbar {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+
+      .brand-logos {
+        gap: 6px;
+      }
+
+      .brand-logo.gfp { width: 60px; height: 32px; }
+      .brand-logo.seco { width: 68px; height: 30px; }
+      .brand-logo.basel { width: 106px; height: 28px; }
+
+      .nav-tabs {
+        gap: 5px;
+      }
+
+      .nav-tabs button {
+        padding: 7px 8px;
+        font-size: 0.86rem;
+      }
+    }
+    .satellite-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.42);
+      z-index: 3000;
+    }
+
+    .satellite-modal.active {
+      display: flex;
+    }
+
+    .satellite-card {
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      width: min(1640px, calc(100vw - 14px));
+      height: min(800px, calc(100vh - 10px));
+      overflow: hidden;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 24px 80px rgba(15, 23, 42, 0.35);
+    }
+
+    .satellite-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .satellite-head span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gfp-red);
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .satellite-head h3 {
+      margin: 0;
+      color: var(--gfp-blue);
+      font-size: 1.18rem;
+      line-height: 1.22;
+    }
+
+    .satellite-head h3::before {
+      content: "Obra: ";
+    }
+
+    .satellite-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--gfp-blue);
+      cursor: pointer;
+      font-weight: 900;
+    }
+
+    .satellite-head-actions {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .satellite-share {
+      min-width: 30px;
+      min-height: 30px;
+      border-color: #cbd5e1;
+      background: #fff;
+    }
+
+    .satellite-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(480px, 520px);
+      gap: 12px;
+      flex: 1;
+      height: auto;
+      min-height: 0;
+      padding: 12px 14px 12px;
+    }
+
+    .satellite-main {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .satellite-image-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #e5e7eb;
+      min-height: 0;
+    }
+
+    .satellite-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #satellite-map {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .satellite-google-pro-image {
+      position: absolute;
+      inset: 0;
+      z-index: 704;
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #111827;
+    }
+
+    .satellite-google-pro-image.active {
+      display: block;
+    }
+
+    .satellite-google-pro-panel {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 705;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.76));
+      color: #fff;
+    }
+
+    .satellite-google-pro-panel.active {
+      display: grid;
+    }
+
+    .satellite-google-pro-card {
+      max-width: 620px;
+      padding: 18px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+    }
+
+    .satellite-google-pro-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .satellite-google-pro-card p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .satellite-google-pro-card p + p {
+      margin-top: 8px;
+    }
+
+    .satellite-provider-note {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 720;
+      display: none;
+      padding: 8px 10px;
+      border: 1px solid rgba(203, 213, 225, 0.96);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    .satellite-provider-note.with-timeline {
+      bottom: 82px;
+    }
+
+    .satellite-provider-note.active {
+      display: block;
+    }
+
+    .satellite-pin {
+      position: absolute;
+      left: 58%;
+      top: 58%;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #27ae60;
+      border: 3px solid #fff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.32);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .satellite-side {
+      display: grid;
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .satellite-meta {
+      margin: 0;
+      color: #475569;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+
+    .satellite-timebar {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 30px;
+      align-items: center;
+      gap: 6px;
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 710;
+      min-height: 62px;
+      box-sizing: border-box;
+      padding: 7px;
+      border: 1px solid rgba(30, 64, 104, 0.32);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+    }
+
+    .satellite-reset {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 700;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--gfp-blue);
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 8px 10px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+
+    .satellite-reset:hover,
+    .satellite-reset:focus {
+      outline: none;
+      background: #eef4ff;
+      border-color: var(--gfp-blue);
+    }
+
+    .satellite-source-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      position: absolute;
+      top: 12px;
+      left: 58px;
+      z-index: 710;
+      padding: 6px;
+      border: 1px solid rgba(203, 213, 225, 0.92);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .satellite-source-btn {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 7px 10px;
+    }
+
+    .satellite-source-btn.active {
+      border-color: #27ae60;
+      background: #edfdf4;
+      color: #0f5132;
+    }
+
+    .satellite-source-btn:disabled {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .satellite-timeline {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      align-items: center;
+      height: 100%;
+      padding: 2px 1px 4px;
+      scrollbar-width: thin;
+    }
+
+    .satellite-nav {
+      width: 30px;
+      height: 100%;
+      min-height: 44px;
+      border: 1px solid rgba(226, 232, 240, 0.72);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--gfp-blue);
+      cursor: pointer;
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .satellite-nav:hover,
+    .satellite-nav:focus {
+      border-color: var(--gfp-blue);
+      outline: none;
+      background: #eef4ff;
+    }
+
+    .satellite-year {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1 0 82px;
+      min-height: 48px;
+      height: 100%;
+      padding: 6px 8px 7px;
+      border: 1px solid rgba(226, 232, 240, 0.72);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .satellite-year::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 7px;
+      height: 3px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .satellite-year span {
+      color: var(--gfp-blue);
+      font-size: 0.9rem;
+      line-height: 1;
+      margin-top: 5px;
+    }
+
+    .satellite-year strong {
+      color: #64748b;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .satellite-year:hover,
+    .satellite-year:focus {
+      outline: none;
+      background: rgba(238, 244, 255, 0.82);
+    }
+
+    .satellite-year.active {
+      color: #0f5132;
+      border-color: #1f4f82;
+      background: #eaf2fb;
+      box-shadow: inset 0 -4px 0 #27ae60;
+    }
+
+    .satellite-year.active::before {
+      background: #27ae60;
+    }
+
+    .satellite-method-source {
+      margin: 0;
+      padding: 7px 8px;
+      border: 1px solid #dbe4ef;
+      border-radius: 8px;
+      color: #475569;
+      background: #f8fafc;
+      font-size: 0.74rem;
+      line-height: 1.26;
+      text-align: justify;
+    }
+
+    .satellite-method-source h4 {
+      margin: 0 0 3px;
+      color: var(--gfp-blue);
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    .satellite-method-source p {
+      margin: 0;
+    }
+
+    .satellite-method-source p + p {
+      margin-top: 4px;
+    }
+
+    .satellite-insight {
+      display: grid;
+      gap: 6px;
+      padding: 8px;
+      border: 1px solid #dbe4ef;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .satellite-insight h4 {
+      margin: 0;
+      color: var(--gfp-blue);
+      font-size: 0.94rem;
+    }
+
+    .satellite-insight p {
+      margin: 0;
+      color: #475569;
+      font-size: 0.86rem;
+      line-height: 1.36;
+      text-align: justify;
+    }
+
+    .satellite-location-title {
+      display: block;
+      margin-top: 3px;
+      color: #64748b;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .satellite-subtitle {
+      margin: 6px 0 0;
+      color: #475569;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 760px) {
+      .satellite-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-height: 720px) and (min-width: 900px) {
+      .satellite-card {
+        width: calc(100vw - 12px);
+        height: calc(100vh - 12px);
+      }
+
+      .satellite-head {
+        padding: 10px 14px 8px;
+      }
+
+      .satellite-head span {
+        margin-bottom: 2px;
+        font-size: 0.78rem;
+      }
+
+      .satellite-head h3 {
+        font-size: 1.1rem;
+        line-height: 1.15;
+      }
+
+      .satellite-subtitle {
+        margin-top: 2px;
+        font-size: 0.9rem;
+      }
+
+      .satellite-body {
+        grid-template-columns: minmax(0, 1fr) minmax(430px, 470px);
+        gap: 10px;
+        height: auto;
+        padding: 8px 10px;
+      }
+
+      .satellite-main {
+        grid-template-rows: minmax(0, 1fr);
+        gap: 6px;
+      }
+
+      .satellite-side {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .satellite-insight {
+        gap: 4px;
+        padding: 6px;
+        border-radius: 7px;
+      }
+
+      .satellite-insight h4 {
+        font-size: 0.82rem;
+      }
+
+      .satellite-insight p {
+        font-size: 0.76rem;
+        line-height: 1.26;
+      }
+
+      .satellite-meta,
+      .satellite-method-source {
+        font-size: 0.7rem;
+        line-height: 1.22;
+      }
+
+      .satellite-method-source h4 {
+        margin-bottom: 3px;
+        font-size: 0.78rem;
+      }
+
+      .satellite-year {
+        min-height: 42px;
+        padding: 4px 6px;
+      }
+
+      .satellite-year span {
+        font-size: 0.84rem;
+      }
+
+      .satellite-year strong {
+        font-size: 0.58rem;
+      }
+    }
+
+    /* Seguimiento satelital: composición visual institucional. */
+    .satellite-modal {
+      padding: 6px;
+    }
+
+    .satellite-card {
+      width: min(1780px, calc(100vw - 12px));
+      height: min(890px, calc(100vh - 12px));
+      border-color: #cddceb;
+      border-radius: 12px;
+      box-shadow: 0 24px 70px rgba(15, 42, 78, 0.28);
+    }
+
+    .satellite-head {
+      align-items: center;
+      min-height: 126px;
+      box-sizing: border-box;
+      padding: 14px 24px 12px;
+      border-bottom-color: #dce6f0;
+    }
+
+    .satellite-head-main {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .satellite-head .satellite-title-icon {
+      display: grid;
+      place-items: center;
+      width: 68px;
+      height: 68px;
+      margin: 0;
+      border-radius: 50%;
+      color: #174f8a;
+      background: #edf5ff;
+    }
+
+    .satellite-head .satellite-title-icon svg {
+      width: 34px;
+      height: 34px;
+      stroke-width: 2.15;
+    }
+
+    .satellite-heading {
+      min-width: 0;
+    }
+
+    .satellite-head .satellite-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: max-content;
+      margin: 0 0 5px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      color: #c92533;
+      background: #fff0f2;
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .satellite-kicker svg {
+      width: 11px;
+      height: 11px;
+      fill: none;
+      stroke-width: 2.5;
+    }
+
+    .satellite-head h3 {
+      display: -webkit-box;
+      max-width: 1250px;
+      margin: 0;
+      overflow: hidden;
+      color: #17355f;
+      font-size: 1.22rem;
+      line-height: 1.18;
+      text-wrap: pretty;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    .satellite-subtitle {
+      margin: 5px 0 0;
+      color: #60728d;
+      font-size: 0.88rem;
+      line-height: 1.1;
+    }
+
+    .satellite-head-actions {
+      align-self: flex-start;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .satellite-share,
+    .satellite-close {
+      width: 42px;
+      min-width: 42px;
+      height: 42px;
+      min-height: 42px;
+      border-color: #c7d8ea;
+      border-radius: 8px;
+      color: #173f70;
+      background: #f8fbff;
+    }
+
+    .satellite-share svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .satellite-body {
+      grid-template-columns: minmax(0, 1.72fr) minmax(430px, 0.98fr);
+      gap: 18px;
+      padding: 16px 24px 20px;
+    }
+
+    .satellite-image-wrap {
+      border: 1px solid #d3dfeb;
+      border-radius: 9px;
+      box-shadow: 0 8px 22px rgba(22, 52, 91, 0.1);
+    }
+
+    .satellite-source-tabs {
+      left: 68px;
+      gap: 7px;
+      padding: 6px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .satellite-source-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+    }
+
+    .satellite-source-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.2;
+    }
+
+    .satellite-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+    }
+
+    .satellite-reset svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.2;
+    }
+
+    .satellite-provider-note {
+      display: none;
+      align-items: center;
+      min-height: 38px;
+      box-sizing: border-box;
+      border-radius: 7px;
+      color: #405675;
+      font-size: 0.72rem;
+      line-height: 1.2;
+    }
+
+    .satellite-provider-note.active {
+      display: flex;
+      justify-content: center;
+    }
+
+    .satellite-side {
+      align-content: stretch;
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .satellite-insight,
+    .satellite-method-source {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      margin: 0;
+      padding: 14px;
+      border: 1px solid #d5e2ef;
+      border-radius: 9px;
+      color: #475d7b;
+      background: #f7fbff;
+      font-size: 0.78rem;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .satellite-panel-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      color: #2864a4;
+      background: #e8f2ff;
+    }
+
+    .satellite-panel-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.25;
+    }
+
+    .satellite-cause-card .satellite-panel-icon {
+      color: #c72635;
+      background: #ffe5e8;
+    }
+
+    .satellite-panel-content {
+      min-width: 0;
+    }
+
+    .satellite-insight h4,
+    .satellite-method-source h4 {
+      margin: 0 0 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #dce6f0;
+      color: #17355f;
+      font-size: 0.94rem;
+      line-height: 1.1;
+      text-align: left;
+    }
+
+    .satellite-insight p,
+    .satellite-method-source p {
+      margin: 0;
+      color: #526680;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      text-align: justify;
+    }
+
+    .satellite-location-title {
+      display: block;
+      margin: 0;
+      color: #203e69;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .satellite-data-grid {
+      display: grid;
+      gap: 5px;
+      color: #475d7b;
+      font-size: 0.76rem;
+    }
+
+    .satellite-data-row {
+      display: grid;
+      grid-template-columns: minmax(158px, 0.9fr) minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+
+    .satellite-data-row strong {
+      color: #526680;
+      font-weight: 800;
+    }
+
+    .satellite-data-row span {
+      min-width: 0;
+      color: #203e69;
+      overflow-wrap: break-word;
+    }
+
+    .satellite-data-row small {
+      color: #64748b;
+      font-size: 0.68rem;
+    }
+
+    @media (max-width: 980px) {
+      .satellite-card {
+        height: calc(100vh - 12px);
+        overflow-y: auto;
+      }
+
+      .satellite-head {
+        min-height: auto;
+        padding: 12px 14px;
+      }
+
+      .satellite-head-main {
+        grid-template-columns: 54px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .satellite-title-icon {
+        width: 50px;
+        height: 50px;
+      }
+
+      .satellite-head h3 {
+        font-size: 1rem;
+      }
+
+      .satellite-body {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+        padding: 12px 14px 16px;
+      }
+
+      .satellite-main {
+        min-height: 520px;
+      }
+
+      .satellite-side {
+        grid-template-rows: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .satellite-title-icon {
+        display: none;
+      }
+
+      .satellite-head-main {
+        grid-template-columns: 1fr;
+      }
+
+      .satellite-head {
+        align-items: flex-start;
+        padding-right: 106px;
+      }
+
+      .satellite-source-tabs {
+        right: 10px;
+        left: 54px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+      }
+
+      .satellite-source-btn {
+        flex: 0 0 auto;
+      }
+
+      .satellite-reset span {
+        display: none;
+      }
+
+      .satellite-reset {
+        top: 68px;
+        right: 10px;
+      }
+
+      .satellite-insight,
+      .satellite-method-source {
+        grid-template-columns: 34px minmax(0, 1fr);
+        padding: 10px;
+      }
+
+      .satellite-panel-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      .satellite-data-row {
+        grid-template-columns: 1fr;
+        gap: 1px;
+      }
+    }
+
+    @media (max-height: 720px) and (min-width: 981px) {
+      .satellite-head {
+        min-height: 92px;
+        padding: 8px 16px;
+      }
+
+      .satellite-head-main {
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .satellite-title-icon {
+        width: 48px;
+        height: 48px;
+      }
+
+      .satellite-head h3 {
+        font-size: 1rem;
+      }
+
+      .satellite-head .satellite-kicker {
+        margin-bottom: 3px;
+        padding: 4px 7px;
+        font-size: 0.68rem;
+      }
+
+      .satellite-subtitle {
+        margin-top: 3px;
+        font-size: 0.76rem;
+      }
+
+      .satellite-body {
+        grid-template-columns: minmax(0, 1fr) minmax(390px, 450px);
+        gap: 10px;
+        padding: 8px 10px 10px;
+      }
+
+      .satellite-side {
+        gap: 6px;
+      }
+
+      .satellite-insight,
+      .satellite-method-source {
+        grid-template-columns: 32px minmax(0, 1fr);
+        gap: 7px;
+        padding: 8px;
+      }
+
+      .satellite-panel-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .satellite-insight h4,
+      .satellite-method-source h4 {
+        margin-bottom: 4px;
+        padding-bottom: 4px;
+        font-size: 0.8rem;
+      }
+
+      .satellite-insight p,
+      .satellite-method-source p,
+      .satellite-data-grid {
+        font-size: 0.68rem;
+        line-height: 1.25;
+      }
+
+      .satellite-data-row {
+        grid-template-columns: minmax(138px, 0.85fr) minmax(0, 1fr);
+        gap: 6px;
+      }
+    }
+
+
+    /* Cabecera y fichas adaptables: revisión de octubre de 2026. */
+    .navbar { position:static; min-height:38px; padding:5px 20px; justify-content:flex-end; background:var(--gfp-red); border-top:1px solid #ffffff50; border-bottom:0; }
+    .navbar .nav-tabs { width:auto; justify-content:flex-end; gap:3px; padding:4px; background:transparent; border-radius:3px; }
+    .nav-tabs button { padding:6px 9px; font-size:.75rem; color:#fff; background:transparent; }
+    .nav-tabs button:hover { background:transparent; text-decoration:underline; }
+    .nav-tabs button.active { background:var(--gfp-accent); color:#fff; text-decoration:none; }
+    .well-panel { grid-template-columns:minmax(130px,1.15fr) repeat(7,minmax(0,1fr)) 118px; gap:10px; }
+    .well-panel label { font-size:.8rem; }
+    .filter-action { min-height:38px; height:38px; padding:6px 8px; white-space:nowrap; font-size:.8rem; }
+    .peru-map .map-popup { width:min(480px,48%); padding:16px; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; scrollbar-gutter:stable; background:#fff; z-index:1100; }
+    .peru-map .map-popup.active { display:block; }
+    .popup-header { min-height:0; align-items:start; gap:12px; padding:0 0 14px; margin:0; }
+    .map-popup .popup-heading h4 { height:auto; max-height:none; overflow:visible; display:block; -webkit-line-clamp:unset; margin:0 24px 8px 0; font-size:1rem; line-height:1.4; overflow-wrap:anywhere; text-align:left; }
+    .map-popup .popup-heading p { font-size:.78rem; line-height:1.4; }
+    .popup-facts { gap:8px; overflow:visible; }
+    .popup-fact, .popup-fact.half { min-width:0; min-height:44px; overflow:visible; font-size:.8rem; line-height:1.4; }
+    .popup-fact-content { grid-template-columns:1fr; gap:4px; padding:8px 10px; }
+    .popup-fact.half .popup-fact-content, .popup-fact.full-detail .popup-fact-content { gap:4px; }
+    .popup-fact strong, .popup-fact-label { min-width:0; overflow-wrap:anywhere; white-space:normal; font-size:.8rem; line-height:1.4; }
+    .popup-section-title { margin:10px 0 2px; padding:9px 10px; font-size:.85rem; line-height:1.3; }
+    .popup-links-row { grid-column:1/-1; display:grid; grid-template-columns:1fr; gap:8px; overflow:visible; }
+    .popup-links-row .popup-link-fact { min-width:0; padding:10px; border:1px solid #c5d7eb; border-radius:6px; grid-template-rows:auto auto; }
+    .popup-links-row .popup-link-fact + .popup-link-fact { border-left:1px solid #c5d7eb; }
+    .popup-links-row .popup-link-fact span { font-size:.8rem; line-height:1.35; }
+    .popup-links-row .popup-link-fact a { min-height:36px; font-size:.8rem; }
+    .popup-action-row { position:static; margin-top:16px; padding-top:12px; background:#fff; }
+    @media (max-width:1199px) { .well-panel { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width:760px) {
+      .peru-map .map-popup { width:100%; height:100%; padding:14px; }
+      .peru-map:has(.map-popup.active) { min-height:680px; }
+      .popup-facts { grid-template-columns:1fr; }
+      .popup-fact.half,.popup-fact.compact { grid-column:1/-1; }
+      .navbar { padding:5px 12px; }
+    }
+    @media (max-width:600px) {
+      .well-panel { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .well-panel .filter-field:first-child { grid-column:1/-1; }
+      .popup-header { grid-template-columns:36px minmax(0,1fr); gap:8px; }
+      .popup-project-icon { width:36px; height:36px; }
+      .popup-project-icon svg { width:22px; height:22px; }
+    }
+
+    #causes-chart { display:block; }
+    .cause-chart-summary { margin:0 0 38px; color:#64748b; font-size:.85rem; line-height:1.5; }
+    .cause-columns { display:grid; grid-template-columns:repeat(var(--cause-columns),minmax(0,1fr)); gap:18px; align-items:start; }
+    .cause-column { display:block; min-width:0; padding:0; margin:0; border:0; background:transparent; color:var(--gfp-blue); font:inherit; text-align:center; cursor:pointer; }
+    .cause-column.grouped { cursor:default; }
+    .cause-column:focus-visible { outline:3px solid #d21e25; outline-offset:6px; border-radius:4px; }
+    .cause-plot { display:flex; align-items:end; justify-content:center; height:245px; border-bottom:1px solid #d8e2ee; }
+    .cause-column-fill { position:relative; display:flex; align-items:center; justify-content:center; width:82%; max-width:88px; background:#195986; border-radius:5px 5px 0 0; }
+    .cause-column:hover .cause-column-fill { background:#123e60; }
+    .cause-column.grouped .cause-column-fill { background:#677c94; }
+    .cause-count { position:absolute; bottom:100%; left:0; width:100%; padding-bottom:9px; color:#173451; font-size:1rem; font-weight:800; }
+    .cause-percent { color:#fff; font-size:.8rem; font-weight:700; white-space:nowrap; }
+    .cause-column-fill.tiny .cause-percent { position:absolute; bottom:0; background:#195986; padding:2px 4px; border-radius:3px; }
+    .cause-column-fill.tiny .cause-count { padding-bottom:25px; }
+    .cause-column-label { display:block; padding-top:12px; font-size:.8rem; line-height:1.4; overflow-wrap:anywhere; }
+    .cause-others-note { margin-top:26px; padding-top:18px; border-top:1px solid #d8e2ee; color:#52647e; font-size:.8rem; line-height:1.6; }
+    .cause-others-note ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 28px; padding-left:20px; margin-bottom:0; }
+    @media(max-width:1000px) { .cause-columns { gap:32px 16px; grid-template-columns:repeat(3,minmax(0,1fr)); } .cause-plot { height:190px; } }
+    @media(max-width:600px) { .cause-others-note ul { grid-template-columns:1fr; } .cause-plot { height:160px; } .cause-percent { font-size:.75rem; } }
+    @media(max-width:360px) { .cause-columns { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    /* Sidebar dashboard layout, matching the approved mockup. */
+
+.navbar{position:absolute;top:0;right:0;left:auto;width:auto;min-height:0;background:transparent;border:0;padding:4px 22px;z-index:20}.hero-blue{padding-top:38px!important}.navbar .nav-tabs{background:transparent}.nav-tabs button{color:white}.nav-tabs button.active{background:#2c527e}.hero-blue{border-top:0}
+.hero-blue{padding:12px 24px 10px}.hero-blue h1{font-size:28px;margin-bottom:3px}.hero-blue p{font-size:14px}
+#tab-dashboard .layout-dashboard{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;max-width:1600px;padding:22px;align-items:start}
+#tab-dashboard .well-panel{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:12px;background:#fff;position:static;border-top:4px solid #195986}
+#tab-dashboard .filters-title{font-size:15px;margin:0;padding-bottom:6px;border-bottom:1px solid #e1e7ef}
+#tab-dashboard .filter-field{width:100%}#tab-dashboard .filter-field label{font-size:13px;margin-bottom:3px}
+#tab-dashboard .filter-field select,#tab-dashboard .filter-field input{font-size:13px;min-height:32px;height:32px;padding:4px 8px}
+#tab-dashboard #btn-limpiar{width:100%;min-height:34px;height:34px;margin-top:0;padding:5px 10px}
+#tab-dashboard main{min-width:0}#tab-dashboard main>.section-title{margin-bottom:12px}
+.kpi-grid{gap:12px;margin-bottom:20px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.value-box{padding:10px 12px;min-height:100px}.value-box .number{font-size:28px}.value-box .number.compact{font-size:25px}.value-box .label{font-size:11px;line-height:1.2;margin:6px 0 3px}.value-box .sub{font-size:10px;line-height:1.2}
+.dashboard-grid{grid-template-columns:1fr;gap:18px}.panelbox{padding:16px}
+.map-wrap{min-height:560px;height:auto}.peru-map:not(.fullscreen-map){min-height:560px;height:560px}.map-note{font-size:9px}
+.cause-chart-summary{font-size:12px;margin-bottom:30px}.cause-columns{gap:14px}.cause-plot{height:160px}.cause-column-label{font-size:11px}.cause-percent{font-size:12px}.cause-count{font-size:14px}
+.cause-others-note{font-size:10px;line-height:1.4;margin-top:18px;padding-top:13px}.cause-others-note ul{gap:2px 24px}
+.footer-simple{padding:16px;font-size:12px}
+
+/* Keep every filter reachable on short screens and preserve the full-screen map. */
+#tab-dashboard .well-panel{max-height:none;overflow:visible;scrollbar-gutter:auto}
+.peru-map.fullscreen-map{height:auto;min-height:0}
+@media(max-width:1199px){
+  .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cause-columns{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 16px}
+}
+@media(max-width:900px){
+  #tab-dashboard .layout-dashboard{grid-template-columns:minmax(0,1fr);padding:16px;gap:18px}
+  #tab-dashboard .well-panel{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+  #tab-dashboard .filters-title{grid-column:1/-1}
+  .hero-blue h1,.hero-blue h2{font-size:26px}
+}
+@media(max-width:760px){
+  .navbar{padding:4px 12px;flex-direction:row}
+  .hero-blue{padding:42px 16px 10px!important}
+  .map-wrap{min-height:520px}
+  .peru-map:not(.fullscreen-map){height:520px;min-height:520px}
+  .peru-map:not(.fullscreen-map):has(.map-popup.active){min-height:680px}
+  .map-wrap:has(.map-popup.active){min-height:680px}
+  .map-wrap:has(.fullscreen-map){min-height:520px}
+  .peru-map.fullscreen-map{min-height:0;height:auto}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-grid .value-box:last-child{grid-column:1/-1}
+  .value-box .number{font-size:26px}
+  #tab-dashboard .well-panel{padding:12px;gap:8px}
+  .cause-others-note ul{grid-template-columns:1fr}
+}
+@media(max-width:360px){
+  #tab-dashboard .well-panel{grid-template-columns:1fr}
+  .cause-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .navbar .nav-tabs{gap:0;padding:0}
+  .nav-tabs button{padding:6px 8px;font-size:.75rem}
+}
+
+.table-panel{min-width:0}
+.priority-table-scroll{max-width:100%;overflow-x:auto;margin-top:16px}
+
+    /* Compact work detail card; leave the map visible around it. */
+    .peru-map .map-popup{inset:8px 8px 8px auto;width:min(380px,44%);height:calc(100% - 16px);padding:10px;border:1px solid #c8d7e8;border-radius:8px}
+    .map-popup .popup-header{grid-template-columns:34px minmax(0,1fr);gap:7px;padding-bottom:7px}
+    .map-popup .popup-project-icon{width:34px;height:34px}
+    .map-popup .popup-project-icon svg{width:21px;height:21px}
+    .map-popup .popup-heading h4{font-size:.82rem;line-height:1.3;margin-bottom:4px}
+    .map-popup .popup-heading p{font-size:.7rem;line-height:1.25}
+    .map-popup .popup-facts{gap:5px}
+    .map-popup .popup-fact,.map-popup .popup-fact.half{min-height:36px}
+    .map-popup .popup-fact-content{padding:5px 7px;gap:2px}
+    .map-popup .popup-fact.half .popup-fact-content,.map-popup .popup-fact.full-detail .popup-fact-content{gap:2px}
+    .map-popup .popup-fact strong,.map-popup .popup-fact-label{font-size:.73rem;line-height:1.25}
+    .map-popup .popup-section-title{margin:6px 0 1px;padding:6px 8px;font-size:.76rem;line-height:1.2}
+    .map-popup .popup-links-row{gap:5px}
+    .map-popup .popup-links-row .popup-link-fact{padding:6px}
+    .map-popup .popup-action-row{margin-top:8px;padding-top:7px}
+    @media(max-width:760px){
+      .peru-map .map-popup{inset:auto 8px 8px;width:calc(100% - 16px);height:58%;padding:10px}
+      .peru-map:not(.fullscreen-map):has(.map-popup.active),.map-wrap:has(.map-popup.active){min-height:520px}
+      .peru-map.fullscreen-map:has(.map-popup.active){min-height:0}
+    }
+
+    .welcome-carousel{--welcome-ratio:1;padding:0;border:0;border-radius:10px;width:min(1000px,94vw,calc(88dvh * var(--welcome-ratio)));max-width:94vw;max-height:90dvh;background:transparent;overflow:hidden;box-shadow:0 20px 70px #0006}
+    .welcome-carousel::backdrop{background:rgba(10,25,48,.65)}
+    .welcome-stage{height:auto;display:block}
+    .welcome-slide{position:relative;flex:none;width:100%;container-type:inline-size;overflow:hidden;border-radius:10px;background:#fff;color:#111827;font-family:Arial,Helvetica,sans-serif}
+    .welcome-slide[hidden]{display:none}
+    .welcome-model,.welcome-fen{aspect-ratio:1}
+    .welcome-slide button{position:absolute;appearance:none;border:0;background:transparent;padding:0;cursor:pointer;font-family:inherit}
+    .welcome-slide button:disabled{cursor:default}
+    .welcome-carousel button:focus-visible{outline:3px solid #1474cc;outline-offset:2px}
+    .welcome-badge{position:absolute;z-index:1;top:3.2%;left:50%;transform:translateX(-50%);width:46.5%;height:4.85%;margin:0;border-radius:999px;background:linear-gradient(105deg,#0b2b4e,#17395d 53%,#102e50);color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:2.45cqw;font-weight:700;letter-spacing:-.015em}
+    .welcome-fen .welcome-badge{width:56.8%;font-size:2.55cqw;font-weight:500}
+    .welcome-close{top:2.65%;right:3%;width:3.2%;height:3.2%;min-width:0;min-height:0}
+    .welcome-close::before,.welcome-close::after{content:"";position:absolute;left:48%;top:-1%;width:15%;height:104%;border-radius:999px;background:#666a70;transform:rotate(45deg)}
+    .welcome-close::after{transform:rotate(-45deg)}
+    .welcome-title{position:absolute;left:3%;width:94%;margin:0;text-align:center;font-weight:700;letter-spacing:-.045em;line-height:1.105;color:#0c1528}
+    .welcome-model .welcome-title{top:10.95%;font-size:4.79cqw}
+    .welcome-fen .welcome-title{top:10.85%;font-size:5.03cqw;line-height:1.085}
+    .welcome-description{position:absolute;top:23.3%;left:2.8%;width:94.4%;margin:0;text-align:center;font-size:2.63cqw;line-height:1.27;letter-spacing:-.018em;color:#171717}
+    .welcome-art-window{position:absolute;overflow:hidden}
+    .welcome-art-window img{position:absolute;display:block;width:100cqw;height:100cqw;max-width:none}
+    .welcome-model .welcome-art-window{left:5.25%;top:34.25%;width:89.5%;height:32.05%}
+    .welcome-model .welcome-art-window img{left:-5.25cqw;top:-34.25cqw}
+    .welcome-note{position:absolute;top:69.35%;left:3.8%;width:92.4%;height:14.15%;border:.2cqw solid #d3e0ea;border-radius:1.9cqw;background:linear-gradient(110deg,#f3f7fa,#eef3f6 55%,#f4f7f9);display:flex;flex-direction:column;justify-content:center;text-align:center;padding:1.1% 2.2%;color:#191919;font-size:2.58cqw;line-height:1.34;letter-spacing:-.025em}
+    .welcome-note p{margin:0}
+    .welcome-note strong{font-size:1.02em;font-weight:700}
+    .welcome-slide .welcome-action{display:flex;align-items:center;justify-content:center;white-space:nowrap;border:.18cqw solid #102f51;border-radius:1.65cqw;background:linear-gradient(110deg,#0d345d,#0e3157 52%,#0c2d50);color:#fff;font-size:3.76cqw;font-weight:700;letter-spacing:-.045em;line-height:1}
+    #model-notice-view{left:3.75%;top:86.9%;width:45.25%;height:7.7%}
+    #model-notice-research{left:51.2%;top:86.9%;width:45.1%;height:7.7%}
+    .welcome-external-icon{display:inline-block;position:relative;width:.95em;height:.95em;margin-left:.08em;border:.09em solid currentColor;border-radius:.08em;vertical-align:-.05em}
+    .welcome-external-icon::before{content:"";position:absolute;top:-.2em;right:-.18em;width:.55em;height:.55em;background:#0e3157;border-top:.09em solid currentColor;border-right:.09em solid currentColor}
+    .welcome-external-icon::after{content:"";position:absolute;top:.09em;right:-.06em;width:.55em;height:.08em;background:currentColor;transform:rotate(-45deg)}
+    .welcome-fen .welcome-art-window{left:11.2%;top:30%;width:77.2%;height:53.4%}
+    .welcome-fen .welcome-art-window img{left:-11.2cqw;top:-30cqw}
+    #fen-welcome-view{left:33.4%;top:87.35%;width:33.3%;height:8.4%;border-radius:1.55cqw;font-size:4.05cqw}
+
+    /* Overlay arrows and compact dot navigation, sized to the active image. */
+    .welcome-controls{position:absolute;inset:0;height:auto;border:0;background:none;display:block;pointer-events:none}
+    .welcome-controls button{font-family:inherit}
+    .welcome-controls button{pointer-events:auto}
+    #welcome-prev,#welcome-next{position:absolute;top:50%;transform:translateY(-50%);width:32px;min-width:32px;height:52px;padding:0;border:0;border-radius:4px;background:rgba(225,235,242,.8);color:#173451;font-size:21px;box-shadow:0 1px 5px #0002}
+    #welcome-prev{left:5px}#welcome-next{right:5px}
+    .welcome-dots{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;background:rgba(15,30,50,.72);pointer-events:auto}
+    .welcome-dots .welcome-dot{width:20px;height:22px;min-width:20px;min-height:22px;padding:0;border:0;background:transparent;position:relative}
+    .welcome-dot::after{content:"";position:absolute;left:6px;top:7px;width:8px;height:8px;border-radius:8px;background:#ffffff80}
+    .welcome-dot[aria-current="true"]::after{left:2px;width:16px;background:#fff}
+    .welcome-dots #welcome-pause{width:24px;min-width:24px;height:22px;min-height:22px;padding:0;border:0;background:transparent;color:#fff;font-size:12px}
+    @media(max-width:600px){#welcome-prev,#welcome-next{width:27px;min-width:27px;height:42px;font-size:17px}}
+
+    .universe-selector{max-width:1600px;margin:0 auto;padding:16px 22px 0}
+    .universe-buttons{display:flex;gap:10px;flex-wrap:wrap}
+    .universe-buttons button{padding:10px 18px;border:1px solid #bccddd;border-radius:6px;background:#fff;color:var(--gfp-blue);font:inherit;font-weight:700;cursor:pointer}
+    .universe-buttons button[aria-pressed="true"]{background:var(--gfp-accent);border-color:var(--gfp-accent);color:#fff}
+    .universe-buttons button:focus-visible{outline:3px solid #d99414;outline-offset:2px}
+    #tab-dashboard .layout-dashboard{padding-top:14px}
+    @media(max-width:600px){.universe-selector{padding:12px 16px 0}.universe-buttons button{flex:1;min-width:140px;padding:9px 10px}}
+
+    /* Compact controls preserve readable text and give the map more vertical room. */
+    #tab-dashboard .layout-dashboard{gap:14px;padding:10px 18px 18px;grid-template-columns:224px minmax(0,1fr)}
+    #tab-dashboard .well-panel{gap:4px;padding:9px;border-top-width:3px}
+    #tab-dashboard .filters-title{font-size:14px;padding-bottom:4px}
+    #tab-dashboard .filter-field label{font-size:12px;line-height:1.2;margin-bottom:2px}
+    #tab-dashboard .filter-field select,#tab-dashboard .filter-field input{height:30px;min-height:30px;padding:3px 6px}
+    #tab-dashboard #btn-limpiar{height:30px;min-height:30px;padding:3px 8px}
+    .filter-field[hidden]{display:none!important}
+    .universe-selector{padding:9px 18px 0}
+    .universe-buttons{gap:7px}.universe-buttons button{padding:7px 12px;font-size:13px}
+    .kpi-grid{gap:8px;margin-bottom:10px;grid-template-columns:repeat(5,minmax(0,1fr))}
+    .value-box{min-height:80px;padding:7px 9px}
+    .value-box .number,.value-box .number.compact{font-size:24px;line-height:1.1;margin:0}
+    .value-box .label{margin:4px 0 2px;font-size:11px}
+    .value-box .sub{font-size:10px;line-height:1.2}
+    .dashboard-grid{gap:12px}.panelbox{padding:10px}
+    @media(min-width:901px){.peru-map:not(.fullscreen-map){height:clamp(560px,calc(100dvh - 250px),800px)}.map-wrap{min-height:560px}}
+    @media(max-width:1100px) and (min-width:901px){.value-box .number,.value-box .number.compact{font-size:21px}}
+    @media(max-width:900px){#tab-dashboard .layout-dashboard{grid-template-columns:minmax(0,1fr);padding:10px 12px;gap:10px}.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.value-box{min-height:74px}.universe-buttons button{flex:auto;min-width:0}.universe-selector{padding:8px 12px 0}}
+    .popup-evidence{grid-column:1/-1;padding:7px;background:#f1f5f9;font-size:12px;line-height:1.4;border-radius:5px}
+    .popup-evidence summary{cursor:pointer;font-weight:700}.popup-evidence p{margin:6px 0 0}
+    .legend-row[hidden]{display:none}
+    .value-box .number{white-space:normal;overflow-wrap:anywhere}
+    @media(max-width:600px){.value-box .number.compact{font-size:clamp(16px,4.2vw,24px)}}
+    #tab-dashboard main>.dashboard-grid{margin-top:0;margin-bottom:0}
+    #tab-dashboard main>.filter-status.active{margin-top:14px;margin-bottom:0}
+    #tab-dashboard main>.kpi-grid{margin-top:14px;margin-bottom:0}
+
+    .navbar{position:absolute;top:0;right:0;bottom:auto;left:auto;width:auto;min-height:0;display:flex;align-items:center;justify-content:flex-end;gap:0;padding:4px 22px;background:transparent;border:0;z-index:20}
+    .navbar .nav-tabs{width:auto;flex:0 0 auto;justify-content:flex-end;gap:4px}
+    .navbar .nav-tabs button{color:#fff}
+    .navbar .nav-tabs button.active{background:#2c527e}
+    .navbar:has(.nav-tabs button:not([data-tab="dashboard"]).active){position:relative;left:0;right:0;width:100%;min-height:42px;background:var(--gfp-blue)}
+    .navbar .home-link{display:inline-flex;align-items:center;min-height:32px;padding:6px 10px;color:#fff;font-size:.875rem;font-weight:600;text-decoration:none;border-radius:6px}
+    .navbar .home-link:hover,.navbar .home-link:focus-visible{background:#2c527e}
+    @media(max-width:900px){.navbar .home-link{font-size:.75rem;padding:6px 7px}}
+    .hero-blue{padding:38px 24px 10px!important}
+    .hero-blue h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-bottom:3px;font-size:28px;font-weight:700;line-height:1.1;text-align:center}
+    .map-note.map-note-below{position:static;inset:auto;display:block;width:auto;margin:10px 10px 0;padding:4px 8px;line-height:1.4;text-align:left;white-space:normal;overflow:visible;text-overflow:clip}
+    @media(max-width:900px){.hero-blue h1{font-size:26px}.navbar .nav-tabs button{padding:6px 7px;font-size:.75rem}}
+    @media(max-width:760px){
+      .navbar{padding:4px 12px;flex-direction:row}
+      .navbar .nav-tabs{width:auto;justify-content:center;gap:3px}
+      .hero-blue{padding:42px 16px 10px!important}
+      .hero-blue h1{font-size:clamp(1.05rem,5.8vw,1.5rem)}
+    }
+  </style>
+</head>
+<body class="loading-kpis">
+  <nav class="navbar" aria-label="Navegación principal">
+    <ul class="nav-tabs">
+      <li><a class="home-link" href="./">Inicio</a></li>
+      <li><button class="active" data-tab="dashboard" type="button">Dashboard</button></li>
+      <li><button data-tab="priorizacion" type="button">Priorización</button></li>
+      <li><button data-tab="reportes" type="button">Descargables</button></li>
+    </ul>
+  </nav>
+
+  <section id="tab-dashboard" class="tab-panel active">
+    <div class="hero-blue">
+      <h1>Alertas Tempranas de Obras Públicas Paralizadas en el Perú</h1>
+    </div>
+
+    <div class="universe-selector" aria-label="Secciones de obras">
+      <div class="universe-buttons">
+        <button type="button" data-universe="modelo" aria-pressed="true">Alertas</button>
+        <button type="button" data-universe="alertas" aria-pressed="false">Obras paralizadas</button>
+      </div>
+    </div>
+    <div class="layout-dashboard">
+      <aside class="well-panel" aria-labelledby="filters-heading">
+        <h3 id="filters-heading" class="section-title filters-title">Filtros de búsqueda</h3>
+        <div class="filter-field">
+          <label for="palabra-clave">Palabra clave</label>
+          <input id="palabra-clave" type="search" placeholder="Buscar obra, CUI, entidad o lugar">
+        </div>
+
+        <div class="filter-field">
+          <label for="departamento">Departamento</label>
+          <select id="departamento">
+            <option>Todos</option>
+            <option>Amazonas</option>
+            <option>Áncash</option>
+            <option>Apurímac</option>
+            <option>Arequipa</option>
+            <option>Ayacucho</option>
+            <option>Cajamarca</option>
+            <option>Callao</option>
+            <option>Cusco</option>
+            <option>Huancavelica</option>
+            <option>Huánuco</option>
+            <option>Ica</option>
+            <option>Junín</option>
+            <option>La Libertad</option>
+            <option>Lambayeque</option>
+            <option>Lima</option>
+            <option>Loreto</option>
+            <option>Madre de Dios</option>
+            <option>Moquegua</option>
+            <option>Pasco</option>
+            <option>Piura</option>
+            <option>Puno</option>
+            <option>San Martín</option>
+            <option>Tacna</option>
+            <option>Tumbes</option>
+            <option>Ucayali</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="nivel">Nivel de gobierno</label>
+          <select id="nivel">
+            <option>Todos</option>
+            <option>Gobierno nacional</option>
+            <option>Gobierno regional</option>
+            <option>Gobierno local</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="sector">Sector</label>
+          <select id="sector">
+            <option>Todos</option>
+            <option>Transporte</option>
+            <option>Saneamiento</option>
+            <option>Salud</option>
+            <option>Educación</option>
+            <option>Riego</option>
+            <option>Otros</option>
+          </select>
+        </div>
+
+        <div class="filter-field" hidden>
+          <label for="causa">Causa principal</label>
+          <select id="causa">
+            <option>Todas</option>
+          </select>
+        </div>
+
+        <div class="filter-field">
+          <label for="costo">Costo de la inversión</label>
+          <select id="costo">
+            <option value="todos">Todos</option>
+            <option value="rango-50-plus">&gt; 50 millones</option>
+            <option value="rango-20-50">&gt; 20 - 50 millones</option>
+            <option value="rango-5-20">&gt; 5 - 20 millones</option>
+            <option value="rango-1-5">&gt; 1 - 5 millones</option>
+            <option value="rango-1">&lt;= 1 millón</option>
+            <option value="sin-costo">Sin costo disponible</option>
+          </select>
+        </div>
+
+        <div class="filter-field" hidden>
+          <label for="tiempo-paralizado">Tiempo paralizado</label>
+          <select id="tiempo-paralizado">
+            <option value="todos">Todos</option>
+            <option value="0-6">Hasta 6 meses</option>
+            <option value="6-12">&gt; 6 - 12 meses</option>
+            <option value="12-24">&gt; 1 - 2 años</option>
+            <option value="24-36">&gt; 2 - 3 años</option>
+            <option value="36-plus">&gt; 3 años</option>
+            <option value="sin-fecha">Sin datos disponibles</option>
+          </select>
+        </div>
+
+        <div class="filter-field" hidden>
+          <label for="clasificacion-obras">Priorización</label>
+          <select id="clasificacion-obras" aria-label="Priorización">
+            <option value="todos">Todas</option>
+            <option value="reactivacion">Obras a reactivar (Ley 31589)</option>
+            <option value="fen">Obras a reactivar Fenómeno El Niño</option>
+            <option value="mayor_costo">Obras con mayor Costo Actualizado</option>
+          </select>
+        </div>
+
+        <button class="btn btn-block filter-action" id="btn-limpiar" type="button">Limpiar filtros</button>
+      </aside>
+
+      <main>
+        <div class="dashboard-grid">
+          <section class="panelbox">
+            <div class="map-wrap">
+              <div class="peru-map" aria-label="Mapa de obras públicas paralizadas">
+                <div id="leaflet-map" class="leaflet-map"></div>
+                <div class="map-toolbar" aria-label="Mapas base">
+                  <button class="map-layer-btn active" data-base="satelital" type="button">Satelital</button>
+                  <button class="map-layer-btn" data-base="topografico" type="button">Topográfico</button>
+                  <button class="map-layer-btn" data-base="calles" type="button">Calles</button>
+                </div>
+                <div class="map-control-group" aria-label="Controles del mapa">
+                  <button class="map-fullscreen-btn" id="map-fullscreen" type="button" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+                  <button class="map-reset-btn" id="map-reset" type="button" title="Restablecer vista" aria-label="Restablecer vista">↺</button>
+                </div>
+                <button class="map-legend-toggle" id="map-legend-toggle" type="button" aria-controls="map-legend" aria-expanded="false">Leyenda <span class="map-legend-swatches" id="map-legend-swatches" aria-hidden="true"></span></button>
+                <div class="map-legend probability-legend" id="map-legend" role="region" aria-label="Leyenda del mapa">
+                  <button class="map-legend-close" id="map-legend-close" type="button" aria-label="Cerrar leyenda">×</button>
+                  <strong>Obras con probabilidad de paralización</strong>
+                  <div class="legend-row"><span class="dot" style="background:#5f8f7a"></span> ≤ 30%</div>
+                  <div class="legend-row"><span class="dot" style="background:#eab308"></span> &gt; 30% – 50%</div>
+                  <div class="legend-row"><span class="dot" style="background:#f97316"></span> &gt; 50% – 80%</div>
+                  <div class="legend-row"><span class="dot" style="background:#b91c1c"></span> &gt; 80%</div>
+                </div>
+                <aside class="map-popup" id="map-popup" aria-live="polite">
+                  <button class="map-popup-close" id="map-popup-close" type="button" aria-label="Cerrar información">x</button>
+                  <div class="popup-header">
+                    <span class="popup-project-icon" aria-hidden="true"><i data-lucide="construction"></i></span>
+                    <div class="popup-heading">
+                      <h4 id="popup-title">Selecciona una obra</h4>
+                      <p id="popup-subtitle">Haz clic en un punto del mapa.</p>
+                    </div>
+                  </div>
+                  <div class="popup-facts" id="popup-facts"></div>
+                  <div class="popup-action-row">
+                    <button class="btn secondary satellite-action" id="satellite-open" type="button"><i data-lucide="map"></i><span>Ver seguimiento satelital</span><i data-lucide="chevron-right"></i></button>
+                    <button class="share-action" id="share-work" type="button" title="Compartir obra" aria-label="Compartir obra">
+                      <svg class="share-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <path d="M8.6 10.7 15.4 6.3"></path>
+                        <path d="M8.6 13.3 15.4 17.7"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </aside>
+                <p class="map-note" title="Ubicación de la obra es declarada por la entidad ejecutora (referencial). Fuente: INFOBRAS y GeoInvierte.">Ubicación referencial declarada por la entidad ejecutora. Fuente: INFOBRAS y GeoInvierte.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="panelbox" hidden>
+            <h3 class="section-title">Causas de paralización</h3>
+            <div class="chart-bars" id="causes-chart"></div>
+          </section>
+        </div>
+
+        <p class="map-note map-note-below" id="model-base-note">Base del modelo: noviembre de 2026 · Seguimiento de obras públicas.</p>
+
+        <div class="filter-status" id="filter-status" aria-live="polite">
+          <div class="filter-status-main">
+            <strong>Vista filtrada</strong>
+            <span id="filter-chips"></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="value-box" style="border-left-color: var(--danger)">
+            <p class="number" id="kpi-obras">—</p>
+            <p class="label">Obras analizadas por el modelo</p>
+            <span class="sub" id="kpi-obras-sub">total de obras visibles</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--gfp-red)">
+            <p class="number compact" id="kpi-inversion">—</p>
+            <p class="label">Inversión comprometida</p>
+            <span class="sub" id="kpi-inversion-sub">costo actualizado sin duplicar CUI</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--amber)">
+            <p class="number compact" id="kpi-saldo">—</p>
+            <p class="label">Saldo por ejecutar</p>
+            <span class="sub" id="kpi-saldo-sub">saldo por ejecutar</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--sky)">
+            <p class="number compact" id="kpi-personas">—</p>
+            <p class="label">Población potencialmente afectada</p>
+            <span class="sub source-note" id="kpi-personas-sub">Fuente: SSI</span>
+          </div>
+          <div class="value-box" style="border-left-color: var(--green)">
+            <p class="number" id="kpi-regionales">—</p>
+            <p class="label">Obras de nivel subnacional</p>
+            <span class="sub" id="kpi-regionales-sub">Cargando indicadores</span>
+          </div>
+        </div>
+
+      </main>
+    </div>
+    <footer class="footer-simple">GFP Subnacional | Alertas de Obras Públicas Paralizadas</footer>
+  </section>
+
+  <section id="tab-priorizacion" class="tab-panel">
+    <div class="hero-blue">
+      <h2>Obras con mayor costo actualizado de inversión</h2>
+      <p>La priorización muestra primero las obras paralizadas con mayor costo actualizado de inversión, para identificar dónde se concentra el mayor volumen de recursos públicos comprometidos.</p>
+    </div>
+    <div class="layout-dashboard" style="grid-template-columns:1fr">
+      <section class="table-panel">
+        <h3 class="section-title">Ranking de las 50 obras con mayor costo actualizado de inversión</h3>
+        <p>Setiembre 2026 · Orden por costo actualizado de cada registro INFOBRAS.</p>
+        <a class="btn secondary" href="ranking_50_setiembre_2026.csv" download>Descargar ranking</a>
+        <div class="priority-table-scroll" role="region" aria-label="Ranking de obras; desplazar para ver todas las columnas" tabindex="0">
+        <table class="priority-table">
+          <thead>
+            <tr>
+              <th>Orden</th>
+              <th>Código INFOBRAS</th>
+              <th>CUI</th>
+              <th>Obra</th>
+              <th>Región</th>
+              <th>Sector</th>
+              <th>Costo actualizado de inversión</th>
+              <th>Saldo por ejecutar</th>
+              <th>Causa</th>
+            </tr>
+          </thead>
+          <tbody id="priority-table-body">
+            <tr>
+              <td colspan="9">Cargando ranking...</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+    </div>
+    <footer class="footer-simple">Priorización por costo actualizado de inversión</footer>
+  </section>
+
+  <section id="tab-reportes" class="tab-panel">
+    <div class="hero-blue">
+      <h2>Reportes y bases de datos</h2>
+      <p>Repositorio de consulta para acceder a la metodología, documentos de trabajo, bases de datos y reportes de resultados por cortes de evaluación.</p>
+    </div>
+    <div class="reports-area">
+      <section class="report-section reference">
+        <div class="report-section-head">
+          <div>
+            <span>Orientación técnica</span>
+            <h3>Cómo se identifica el riesgo y el estado de paralización de las obras públicas paralizadas</h3>
+            <p>Consulta los documentos que explican la metodología de trabajo, las fuentes utilizadas y el enfoque general del análisis.</p>
+          </div>
+        </div>
+        <div class="downloads key-documents">
+          <article class="download-card">
+            <h3>Metodología</h3>
+            <p>Metodología del modelo predictivo de paralización de obras públicas: fuentes de información, construcción del modelo y evaluación de sus resultados.</p>
+            <a class="btn secondary" href="metodologia_modelo_prediccion_20261127.pdf" download>Descargar</a>
+          </article>
+          <article class="download-card">
+            <h3>Documento de trabajo</h3>
+            <p>Análisis nacional de obras públicas paralizadas, con principales hallazgos, alcances metodológicos y recomendaciones.</p>
+            <a class="btn secondary" href="wp_op_mayo.pdf" download>Descargar</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="report-section monthly-archive">
+        <div class="report-section-head">
+          <div>
+            <span>Historial</span>
+            <h3>Obras paralizadas en el Perú por cortes de evaluación</h3>
+            <p>Consulta los documentos históricos de las obras públicas paralizadas identificadas en el Perú para cada corte de evaluación.</p>
+          </div>
+        </div>
+        <div class="month-grid">
+          <article class="month-card">
+            <div class="month-card-head"><h3>Setiembre 2026</h3></div>
+            <p>Resultados del corte de evaluación a setiembre de 2026.</p>
+            <div class="month-actions">
+              <a class="btn secondary" href="BD_OBRAS_PARALIZADAS_SEPTIEMBRE_2026.xlsx" download>Descargar base de datos</a>
+              <a class="btn secondary" href="reporte_op_sep.pdf" download>Reporte de alertas de obras paralizadas</a>
+            </div>
+          </article>
+          <article class="month-card">
+            <div class="month-card-head">
+              <h3>Mayo 2026</h3>
+            </div>
+            <p>Resultados del corte de evaluación a mayo de 2026.</p>
+            <div class="month-actions">
+              <a class="btn secondary" href="ALERTAS-OP-MAY26.xlsx" download>Descargar base de datos</a>
+              <a class="btn secondary" href="Informe OP Mayo 2026.pdf" download>Reporte de alertas de obras paralizadas</a>
+            </div>
+          </article>
+          <article class="month-card">
+            <div class="month-card-head">
+              <h3>Julio 2026</h3>
+            </div>
+            <p>Resultados del corte de evaluación a julio de 2026.</p>
+            <div class="month-actions">
+              <a class="btn secondary" href="base_op_julio_final.xlsx" download>Descargar base de datos</a>
+              <a class="btn secondary" href="Informe OP Julio 2026.pdf" download>Reporte de alertas de obras paralizadas</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <div class="satellite-modal" id="satellite-modal" aria-hidden="true">
+    <article class="satellite-card" role="dialog" aria-modal="true" aria-labelledby="satellite-title">
+      <div class="satellite-head">
+        <div class="satellite-head-main">
+          <span class="satellite-title-icon" aria-hidden="true"><i data-lucide="building-2"></i></span>
+          <div class="satellite-heading">
+            <span class="satellite-kicker"><i data-lucide="circle" aria-hidden="true"></i>Seguimiento satelital</span>
+            <h3 id="satellite-title">Creación del servicio deportivo en San Martín de Porres de Yanico</h3>
+            <p class="satellite-subtitle" id="satellite-subtitle">Código INFOBRAS | CUI</p>
+          </div>
+        </div>
+        <div class="satellite-head-actions">
+          <button class="share-action satellite-share" id="satellite-share" type="button" title="Compartir seguimiento satelital" aria-label="Compartir seguimiento satelital">
+            <svg class="share-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <path d="M8.6 10.7 15.4 6.3"></path>
+              <path d="M8.6 13.3 15.4 17.7"></path>
+            </svg>
+          </button>
+          <button class="satellite-close" id="satellite-close" type="button" aria-label="Cerrar seguimiento">x</button>
+        </div>
+      </div>
+      <div class="satellite-body">
+        <div class="satellite-main">
+          <div class="satellite-image-wrap">
+            <div id="satellite-map" aria-label="Vista satelital de alta resolución de la obra seleccionada"></div>
+            <img class="satellite-google-pro-image" id="satellite-google-pro-image" alt="Captura histórica de Google Earth" />
+            <div class="satellite-google-pro-panel" id="satellite-google-pro-panel" aria-live="polite">
+              <div class="satellite-google-pro-card">
+                <p id="satellite-google-pro-message">No hay capturas históricas de Google Earth disponibles para esta obra.</p>
+              </div>
+            </div>
+            <div class="satellite-provider-note" id="satellite-provider-note"></div>
+            <span class="satellite-pin" aria-hidden="true"></span>
+            <button class="satellite-reset" id="satellite-reset" type="button"><i data-lucide="house" aria-hidden="true"></i><span>Vista inicial</span></button>
+            <div class="satellite-source-tabs" aria-label="Fuentes de imagen satelital">
+              <button class="satellite-source-btn active" type="button" data-source="google"><i data-lucide="map" aria-hidden="true"></i><span>Google satelital</span></button>
+              <button class="satellite-source-btn" type="button" data-source="google-pro"><i data-lucide="clock-3" aria-hidden="true"></i><span>Google Earth histórico</span></button>
+              <button class="satellite-source-btn" type="button" data-source="esri"><i data-lucide="images" aria-hidden="true"></i><span>Imágenes Esri históricas</span></button>
+            </div>
+            <div class="satellite-timebar">
+              <button class="satellite-nav" id="satellite-prev" type="button" aria-label="Imagen anterior">‹</button>
+              <div class="satellite-timeline" id="satellite-timeline" aria-label="Historial satelital de referencia"></div>
+              <button class="satellite-nav" id="satellite-next" type="button" aria-label="Imagen siguiente">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="satellite-side">
+          <div class="satellite-insight satellite-location-card">
+            <span class="satellite-panel-icon" aria-hidden="true"><i data-lucide="map-pin"></i></span>
+            <div class="satellite-panel-content">
+              <h4>Ubicación declarada</h4>
+              <p class="satellite-meta"><span class="satellite-location-title" id="satellite-location">Departamento - Provincia - Distrito</span></p>
+            </div>
+          </div>
+          <div class="satellite-insight satellite-data-card">
+            <span class="satellite-panel-icon" aria-hidden="true"><i data-lucide="chart-no-axes-column-increasing"></i></span>
+            <div class="satellite-panel-content">
+              <h4>Datos de la obra</h4>
+              <div class="satellite-data-grid" id="satellite-work-summary">Costo, avance y causal se completan con la información del dashboard.</div>
+            </div>
+          </div>
+          <div class="satellite-insight satellite-cause-card">
+            <span class="satellite-panel-icon" aria-hidden="true"><i data-lucide="circle-alert"></i></span>
+            <div class="satellite-panel-content">
+              <h4>Causal de paralización</h4>
+              <p id="satellite-insight">Usa las flechas o selecciona un periodo para revisar cambios visibles en el área de intervención.</p>
+            </div>
+          </div>
+          <div class="satellite-method-source">
+            <span class="satellite-panel-icon" aria-hidden="true"><i data-lucide="file-text"></i></span>
+            <div class="satellite-panel-content">
+              <h4>Nota metodológica y fuente</h4>
+              <p>Ubicación referencial ajustada con GeoInvierte, INFOBRAS y la ficha técnica de la inversión. Google satelital se presenta como referencia visual; Google Earth histórico muestra únicamente las capturas disponibles para cada obra. En Esri solo se muestran versiones cuyo mosaico es visualmente distinto en la ubicación evaluada. La lectura puede ser limitada por la escala, naturaleza o visibilidad de la infraestructura.</p>
+              <p id="satellite-source">Fuente: Google satelital.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="share-dialog" id="share-dialog" aria-hidden="true">
+    <section class="share-dialog-card" role="dialog" aria-modal="true" aria-labelledby="share-dialog-title">
+      <button class="share-dialog-close" id="share-dialog-close" type="button" aria-label="Cerrar">x</button>
+      <h3 id="share-dialog-title">Compartir obra</h3>
+      <p id="share-dialog-description">Comparte el enlace directo de la obra seleccionada.</p>
+      <div class="share-options">
+        <button class="share-option" id="share-copy" type="button"><span class="share-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></span><span>Copiar enlace</span></button>
+        <a class="share-option" id="share-whatsapp" href="#" target="_blank" rel="noopener noreferrer"><span class="share-option-icon" aria-hidden="true">W</span><span>WhatsApp</span></a>
+        <a class="share-option" id="share-facebook" href="#" target="_blank" rel="noopener noreferrer"><span class="share-option-icon" aria-hidden="true">f</span><span>Facebook</span></a>
+        <a class="share-option" id="share-linkedin" href="#" target="_blank" rel="noopener noreferrer"><span class="share-option-icon" aria-hidden="true">in</span><span>LinkedIn</span></a>
+        <button class="share-option" id="share-instagram" type="button"><span class="share-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle></svg></span><span>Instagram</span></button>
+      </div>
+      <div class="share-dialog-status" id="share-dialog-status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="assets/google-earth-pro-captures.js?v=20260910"></script>
+  <script src="assets/infobras-dates.js?v=20260910"></script>
+  <dialog id="welcome-carousel" class="welcome-carousel" aria-label="Avisos de GFP Subnacional" tabindex="-1">
+    <div class="welcome-stage" aria-roledescription="carrusel" aria-label="Avisos destacados">
+      <section class="welcome-slide welcome-model" data-slide="0" aria-label="1 de 2: Obras públicas paralizadas">
+        <p class="welcome-badge">OBRAS PÚBLICAS PARALIZADAS</p>
+        <button class="welcome-close" id="model-notice-close" type="button" aria-label="Cerrar información de alertas"></button>
+        <h2 class="welcome-title">¿Podemos anticipar la paralización de<br>obras públicas en el Perú?</h2>
+        <p class="welcome-description">Mediante modelos de Machine Learning (Random Forest, XGBoost y Regresión<br>Logística), analizamos variables presupuestales, contractuales y de gestión para<br>identificar patrones tempranos de riesgo y fortalecer la supervisión preventiva.</p>
+        <div class="welcome-art-window" aria-hidden="true"><img src="assets/aviso-modelo-predictivo-20261128.png" width="1254" height="1254" alt=""></div>
+        <div class="welcome-note"><p>Ponemos esta metodología propuesta a disposición de investigadores, la<br>academia, el sector público y personas interesadas para su revisión y aportes.<br><strong>Escríbenos a: joaquin.rivadeneyra@gfpsubnacional.pe</strong></p></div>
+        <button class="welcome-action" id="model-notice-view" type="button" aria-label="Ver obras del modelo de predicción">Ver obras</button>
+        <button class="welcome-action" id="model-notice-research" type="button" aria-label="Ver investigación: abrir metodología en una nueva pestaña">Ver investigación <span class="welcome-external-icon" aria-hidden="true"></span></button>
+      </section>
+      <section class="welcome-slide welcome-fen" data-slide="1" aria-label="2 de 2: Obras a reactivar ante El Niño" hidden>
+        <p class="welcome-badge">PRESUPUESTO DESTINADO: S/. 100 millones</p>
+        <button class="welcome-close" id="fen-welcome-close" type="button" aria-label="Cerrar aviso"></button>
+        <h2 class="welcome-title">Revisa aquí las obras que pueden<br>reactivarse para prevenir las<br>consecuencias del Fenómeno El Niño.</h2>
+        <div class="welcome-art-window" aria-hidden="true"><img src="assets/aviso-fen-20261128.png" width="1254" height="1254" alt=""></div>
+        <button class="welcome-action" id="fen-welcome-view" type="button" aria-label="Ver obras a reactivar Fenómeno El Niño">VER OBRAS</button>
+      </section>
+    </div>
+    <div class="welcome-controls">
+      <button id="welcome-prev" type="button" aria-label="Aviso anterior">&#10094;</button>
+      <button id="welcome-next" type="button" aria-label="Aviso siguiente">&#10095;</button>
+      <div class="welcome-dots" aria-label="Elegir aviso">
+        <button class="welcome-dot" data-index="0" type="button" aria-label="Mostrar aviso de obras paralizadas" aria-current="true"></button>
+        <button class="welcome-dot" data-index="1" type="button" aria-label="Mostrar aviso de El Niño" aria-current="false"></button>
+        <button id="welcome-pause" type="button" aria-label="Pausar avisos" title="Pausar avisos">Ⅱ</button>
+      </div>
+    </div>
+  </dialog>
+  <script src="assets/obras-data.js?v=exclusion-20261123"></script>
+  <script src="assets/obras-modelo-noviembre-2026.js?v=20261127-fichas"></script>
+  <script src="assets/indicadores.js?v=20261014"></script>
+  <script src="assets/peru-shapes.js?v=20260910"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>
+    if (window.parent !== window) {
+      const hostOrigin = "https://www.gfpsubnacional.pe";
+      let resizeTimer = 0;
+      let lastReportedHeight = 0;
+
+      const reportFrameHeight = () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          const height = Math.ceil(Math.max(
+            document.documentElement.scrollHeight,
+            document.body.scrollHeight
+          ));
+          if (height === lastReportedHeight) return;
+          lastReportedHeight = height;
+          window.parent.postMessage(
+            { type: "gfpsubnacional:iframe-resize", height },
+            hostOrigin
+          );
+        }, 100);
+      };
+
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(reportFrameHeight).observe(document.body);
+      }
+      new MutationObserver(reportFrameHeight).observe(document.body, {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true
+      });
+      window.addEventListener("load", reportFrameHeight, { once: true });
+      window.addEventListener("resize", reportFrameHeight, { passive: true });
+      if (document.fonts?.ready) document.fonts.ready.then(reportFrameHeight);
+      reportFrameHeight();
+    }
+
+    const tabs = document.querySelectorAll(".nav-tabs button");
+    const panels = document.querySelectorAll(".tab-panel");
+    const peruMap = document.querySelector(".peru-map");
+    const mapLegend = document.getElementById("map-legend");
+    const mapLegendToggle = document.getElementById("map-legend-toggle");
+    const mapLegendSwatches = document.getElementById("map-legend-swatches");
+    const mapLegendClose = document.getElementById("map-legend-close");
+    function setMapLegendOpen(open) {
+      mapLegend.classList.toggle("is-open", open);
+      mapLegendToggle.setAttribute("aria-expanded", String(open));
+    }
+    function closeMapLegend() {
+      setMapLegendOpen(false);
+      mapLegendToggle.focus({preventScroll:true});
+    }
+    mapLegendToggle.addEventListener("click", () => setMapLegendOpen(!mapLegend.classList.contains("is-open")));
+    mapLegendClose.addEventListener("click", closeMapLegend);
+    for (const target of [mapLegend, mapLegendToggle]) {
+      target.addEventListener("keydown", event => {
+        if (event.key === "Escape" && mapLegend.classList.contains("is-open")) {
+          event.preventDefault();
+          event.stopPropagation();
+          closeMapLegend();
+        }
+      });
+    }
+    const mapPopup = document.getElementById("map-popup");
+    const mapPopupClose = document.getElementById("map-popup-close");
+    const satelliteModal = document.getElementById("satellite-modal");
+    const satelliteClose = document.getElementById("satellite-close");
+    const satelliteTimeline = document.getElementById("satellite-timeline");
+    const satelliteSource = document.getElementById("satellite-source");
+    const satelliteInsight = document.getElementById("satellite-insight");
+    const satelliteWorkSummary = document.getElementById("satellite-work-summary");
+    const satelliteLocation = document.getElementById("satellite-location");
+    const satelliteGoogleProImage = document.getElementById("satellite-google-pro-image");
+    const satelliteGoogleProPanel = document.getElementById("satellite-google-pro-panel");
+    const satelliteGoogleProMessage = document.getElementById("satellite-google-pro-message");
+    const satelliteProviderNote = document.getElementById("satellite-provider-note");
+    const satellitePrev = document.getElementById("satellite-prev");
+    const satelliteNext = document.getElementById("satellite-next");
+    const satelliteReset = document.getElementById("satellite-reset");
+    const satelliteSourceButtons = document.querySelectorAll(".satellite-source-btn");
+    const satelliteShare = document.getElementById("satellite-share");
+    const shareDialog = document.getElementById("share-dialog");
+    const shareDialogClose = document.getElementById("share-dialog-close");
+    const shareDialogTitle = document.getElementById("share-dialog-title");
+    const shareDialogDescription = document.getElementById("share-dialog-description");
+    const shareDialogStatus = document.getElementById("share-dialog-status");
+    const shareCopy = document.getElementById("share-copy");
+    const shareWhatsapp = document.getElementById("share-whatsapp");
+    const shareFacebook = document.getElementById("share-facebook");
+    const shareLinkedin = document.getElementById("share-linkedin");
+    const shareInstagram = document.getElementById("share-instagram");
+    const fullscreenButton = document.getElementById("map-fullscreen");
+    const resetMapButton = document.getElementById("map-reset");
+    const filterControls = {
+      keyword: document.getElementById("palabra-clave"),
+      departamento: document.getElementById("departamento"),
+      nivel: document.getElementById("nivel"),
+      sector: document.getElementById("sector"),
+      causa: document.getElementById("causa"),
+      costo: document.getElementById("costo"),
+      tiempo: document.getElementById("tiempo-paralizado"),
+      clasificacion: document.getElementById("clasificacion-obras")
+    };
+    const clearFiltersButton = document.getElementById("btn-limpiar");
+    const filterStatus = document.getElementById("filter-status");
+    const filterChips = document.getElementById("filter-chips");
+    const causesChart = document.getElementById("causes-chart");
+    const priorityTableBody = document.getElementById("priority-table-body");
+    const kpiEls = {
+      obras: document.getElementById("kpi-obras"),
+      obrasSub: document.getElementById("kpi-obras-sub"),
+      inversion: document.getElementById("kpi-inversion"),
+      saldo: document.getElementById("kpi-saldo"),
+      personas: document.getElementById("kpi-personas"),
+      regionales: document.getElementById("kpi-regionales"),
+      regionalesSub: document.getElementById("kpi-regionales-sub")
+    };
+    let activePopupWork = null;
+    let satelliteMap = null;
+    let satelliteMarker = null;
+    let satelliteLayer = null;
+    let waybackItems = null;
+    let satellitePeriods = [];
+    let satelliteItems = [];
+    let satelliteWork = null;
+    let satelliteCurrentIndex = 0;
+    let satelliteProvider = "google";
+    let activeShareUrl = "";
+    let activeShareText = "";
+    const originalWorkData = window.OBRAS_PARALIZADAS_DATA || {};
+    const modelWorkData = window.OBRAS_MODELO_NOVIEMBRE_DATA || {};
+    const workData = {...originalWorkData, ...modelWorkData};
+    const appParams = new URLSearchParams(window.location.search);
+    let activeUniverse = appParams.get("seccion") === "paralizadas" ? "alertas" : "modelo";
+    function matchesUniverse(work) {
+      return activeUniverse === "modelo" ? work.universo === "modelo" : work.universo !== "modelo";
+    }
+    function populateUniverseFilters() {
+      const works = Object.values(workData).filter(matchesUniverse);
+      for (const [control, field] of [[filterControls.nivel,"nivel"],[filterControls.departamento,"region"],[filterControls.sector,"sector"]]) {
+        const options = [...new Set(works.map(work => work[field]))].sort((a,b) => a.localeCompare(b,"es"));
+        control.replaceChildren(new Option("Todos","Todos"), ...options.map(value => new Option(value,value)));
+      }
+      populateCauseFilter();
+    }
+    function updateUniversePresentation() {
+      const model = activeUniverse === "modelo";
+      document.querySelectorAll("[data-universe]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.universe === activeUniverse)));
+      filterControls.clasificacion.closest(".filter-field").hidden = model;
+      filterControls.tiempo.closest(".filter-field").hidden = model;
+      filterControls.causa.closest(".filter-field").hidden = model;
+      causesChart.closest(".panelbox").hidden = model;
+      document.querySelector('label[for="clasificacion-obras"]').textContent = "Priorización";
+      document.querySelector('label[for="causa"]').textContent = "Causa principal";
+      document.querySelector('#kpi-obras + .label').textContent = model ? "Obras analizadas por el modelo" : "Obras paralizadas";
+      document.querySelector('#causes-chart').previousElementSibling.textContent = "Causas de paralización";
+      document.getElementById('model-base-note').textContent = model
+        ? "Base del modelo: noviembre de 2026 · Seguimiento de obras públicas."
+        : "Corte: Setiembre 2026 · 1120 obras paralizadas";
+      document.querySelector('.peru-map').setAttribute('aria-label', model ? 'Mapa de obras analizadas por el modelo' : 'Mapa de obras públicas paralizadas');
+      renderMapLegend();
+    }
+    function setUniverse(universe) {
+      activeUniverse = universe === "modelo" ? "modelo" : "alertas";
+      updateUniversePresentation();
+      populateUniverseFilters();
+      resetFilters();
+      requestAnimationFrame(() => leafletMap.invalidateSize());
+    }
+    const shareButton = document.getElementById("share-work");
+    const undeterminedCause = "causal no determinada con detalle suficiente";
+    const waybackConfigUrl = "https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json";
+
+    function workShareId(work) {
+      const code = work?.facts?.["Código Infobras"];
+      return code ? `infobras_${code}` : "";
+    }
+
+    function findWorkKeyByShareId(shareId) {
+      const normalized = String(shareId || "").trim();
+      if (!normalized) return null;
+      if (normalized.startsWith("infobras_")) return workData[normalized] ? normalized : null;
+      return Object.entries(workData).find(([, work]) =>
+        String(work.facts?.["CUI"] || "") === normalized ||
+        String(work.facts?.["Código Infobras"] || "") === normalized
+      )?.[0] || null;
+    }
+
+    function shareUrlForWork(work, satellite = false) {
+      const publicDashboardUrl = "https://gfpsubnacional.github.io/Alertas-Obras-Paralizadas-Landing-Prueba/aplicativo.html";
+      const url = new URL(window.location.protocol === "file:" ? publicDashboardUrl : window.location.href);
+      url.searchParams.set("obra", workShareId(work));
+      if (satellite) url.searchParams.set("seguimiento", "1");
+      else url.searchParams.delete("seguimiento");
+      return url.toString();
+    }
+
+    async function copyShareUrl(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+      }
+      const input = document.createElement("textarea");
+      input.value = text;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.left = "-9999px";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+
+    function openShareDialog(work, satellite = false) {
+      if (!work) return;
+      activeShareUrl = shareUrlForWork(work, satellite);
+      activeShareText = `${satellite ? "Seguimiento satelital: " : "Obra: "}${work.title}`;
+      shareDialogTitle.textContent = satellite ? "Compartir seguimiento satelital" : "Compartir obra";
+      shareDialogDescription.textContent = satellite ? "Comparte el enlace directo del seguimiento de esta obra." : "Comparte el enlace directo de la obra seleccionada.";
+      shareWhatsapp.href = `https://wa.me/?text=${encodeURIComponent(`${activeShareText}\n${activeShareUrl}`)}`;
+      shareFacebook.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(activeShareUrl)}`;
+      shareLinkedin.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(activeShareUrl)}`;
+      shareDialogStatus.textContent = "";
+      shareDialog.classList.add("active");
+      shareDialog.setAttribute("aria-hidden", "false");
+    }
+
+    function closeShareDialog() {
+      shareDialog.classList.remove("active");
+      shareDialog.setAttribute("aria-hidden", "true");
+    }
+
+    async function copyActiveShareUrl(message = "Enlace copiado") {
+      if (!activeShareUrl) return;
+      try {
+        await copyShareUrl(activeShareUrl);
+        shareDialogStatus.textContent = message;
+      } catch (error) {
+        window.prompt("Copia el enlace de la obra:", activeShareUrl);
+      }
+    }
+
+    async function shareToInstagram() {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: activeShareText, text: activeShareText, url: activeShareUrl });
+          return;
+        } catch (error) {
+          if (error?.name === "AbortError") return;
+        }
+      }
+      await copyActiveShareUrl("Enlace copiado para compartir en Instagram");
+    }
+
+    function shareIconSvg() {
+      return `<svg class="share-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7 15.4 6.3"></path><path d="M8.6 13.3 15.4 17.7"></path></svg>`;
+    }
+
+    const leafletMap = L.map("leaflet-map", {
+      zoomControl: false,
+      preferCanvas: true,
+      maxBoundsViscosity: 0.85,
+      maxZoom: 17
+    }).setView([-9.19, -75.02], 5);
+    L.control.zoom({ position: "bottomright" }).addTo(leafletMap);
+
+    const baseLayers = {
+      satelital: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles Esri, Maxar, Earthstar Geographics",
+        maxZoom: 17,
+        maxNativeZoom: 17
+      }),
+      topografico: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+        attribution: "Map data OpenStreetMap, SRTM | OpenTopoMap",
+        maxZoom: 15,
+        maxNativeZoom: 15
+      }),
+      calles: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "OpenStreetMap contributors",
+        maxZoom: 19
+      })
+    };
+    baseLayers.satelital.addTo(leafletMap);
+
+    const maxZoomByBaseLayer = {
+      satelital: 17,
+      topografico: 15,
+      calles: 19
+    };
+
+    function setMapBaseLayer(baseLayerKey) {
+      Object.values(baseLayers).forEach((layer) => leafletMap.removeLayer(layer));
+      baseLayers[baseLayerKey].addTo(leafletMap);
+      leafletMap.setMaxZoom(maxZoomByBaseLayer[baseLayerKey]);
+      if (leafletMap.getZoom() > maxZoomByBaseLayer[baseLayerKey]) {
+        leafletMap.setZoom(maxZoomByBaseLayer[baseLayerKey]);
+      }
+    }
+
+    leafletMap.createPane("department-boundaries");
+    leafletMap.getPane("department-boundaries").style.zIndex = 450;
+    leafletMap.getPane("department-boundaries").style.pointerEvents = "none";
+    const boundaryRenderer = L.canvas({ padding: 0.35 });
+
+    const departmentBoundaryStyle = {
+      color: "#ffffff",
+      weight: 1.2,
+      opacity: 0.9,
+      fillOpacity: 0,
+      dashArray: "4 3",
+      interactive: false
+    };
+
+    if (window.PERU_DEPARTAMENTOS_GEOJSON) {
+      L.geoJSON(window.PERU_DEPARTAMENTOS_GEOJSON, {
+        pane: "department-boundaries",
+        renderer: boundaryRenderer,
+        style: departmentBoundaryStyle,
+        interactive: false
+      }).addTo(leafletMap);
+    }
+
+    function getCostClass(cost) {
+      if (!Number.isFinite(cost)) return "sin-costo";
+      if (cost > 50) return "rango-50-plus";
+      if (cost > 20) return "rango-20-50";
+      if (cost > 5) return "rango-5-20";
+      if (cost > 1) return "rango-1-5";
+      return "rango-1";
+    }
+
+    const initialMapBounds = L.latLngBounds(Object.values(workData).filter(window.OBRAS_INDICADORES.hasCoordinates).map((work) => work.latlng));
+    leafletMap.fitBounds(initialMapBounds, { padding: [36, 36] });
+    const initialMapZoom = leafletMap.getZoom();
+    leafletMap.setMinZoom(initialMapZoom);
+    leafletMap.setMaxBounds(initialMapBounds.pad(0.08));
+    const markerLayer = L.layerGroup().addTo(leafletMap);
+    const markerRenderer = L.canvas({ padding: 0.5 });
+
+    const costColors = {
+      "sin-costo": "#64748b",
+      "rango-50-plus": "#b91c1c",
+      "rango-20-50": "#dc2626",
+      "rango-5-20": "#f97316",
+      "rango-1-5": "#a3e635",
+      "rango-1": "#16a34a"
+    };
+
+    function getProbabilityBand(probability) {
+      if (!Number.isFinite(probability) || probability < 0 || probability > 1) return "sin-probabilidad";
+      if (probability <= 0.3) return "hasta-30";
+      if (probability <= 0.5) return "30-50";
+      if (probability <= 0.8) return "50-80";
+      return "mas-80";
+    }
+    const probabilityBands = [
+      ["hasta-30", "≤ 30%", "#5f8f7a"],
+      ["30-50", "> 30% – 50%", "#eab308"],
+      ["50-80", "> 50% – 80%", "#f97316"],
+      ["mas-80", "> 80%", "#b91c1c"]
+    ];
+    const probabilityColors = Object.fromEntries(probabilityBands.map(([key,,color]) => [key,color]));
+    function renderMapLegend() {
+      const legend = mapLegend;
+      const model = activeUniverse === "modelo";
+      legend.classList.toggle('probability-legend',model);
+      const rows = model ? probabilityBands : [
+        ["rango-50-plus", "> 50 millones", costColors["rango-50-plus"]],
+        ["rango-20-50", "> 20 - 50 millones", costColors["rango-20-50"]],
+        ["rango-5-20", "> 5 - 20 millones", costColors["rango-5-20"]],
+        ["rango-1-5", "> 1 - 5 millones", costColors["rango-1-5"]],
+        ["rango-1", "≤ 1 millón", costColors["rango-1"]]
+      ];
+      const title = document.createElement('strong');
+      title.textContent = model ? 'Obras con probabilidad de paralización' : 'Obras por costo actualizado';
+      legend.replaceChildren(mapLegendClose,title);
+      mapLegendSwatches.replaceChildren(...rows.map(([, ,color]) => {
+        const swatch = document.createElement('span');swatch.className = 'map-legend-swatch';swatch.style.backgroundColor = color;return swatch;
+      }));
+      rows.forEach(([key,label,color]) => {
+        const row = document.createElement('div');row.className = 'legend-row';row.dataset.band = key;
+        const dot = document.createElement('span');dot.className = 'dot';dot.style.backgroundColor = color;
+        row.append(dot,document.createTextNode(label));legend.append(row);
+      });
+    }
+    function getMarkerStyle(work) {
+      const zoomDelta = Math.max(leafletMap.getZoom() - initialMapZoom, 0);
+      const hasBorder = zoomDelta >= 3;
+      if (work.universo === "modelo") {
+        const band = getProbabilityBand(work.probabilidad_paralizacion);
+        const rank = Math.max(0, probabilityBands.findIndex(([key]) => key === band));
+        const zoomGrowth = Math.min(3.5, zoomDelta * 0.8);
+        return {
+          renderer: markerRenderer,
+          radius: 2.8 + rank * 0.65 + zoomGrowth,
+          fillColor: probabilityColors[band] || "#64748b",
+          fillOpacity: rank === 0 ? (zoomDelta >= 3 ? 0.75 : 0.5) : 0.9,
+          color: "#ffffff", opacity: 0.85,
+          weight: 0.8,
+          bubblingMouseEvents: false
+        };
+      }
+      return {
+        renderer: markerRenderer,
+        radius: zoomDelta > 0 ? 7 : 3.5,
+        fillColor: costColors[getCostClass(work.cost)],
+        fillOpacity: 0.88,
+        color: hasBorder ? "#ffffff" : "transparent",
+        opacity: hasBorder ? 1 : 0,
+        weight: hasBorder ? 2 : 0,
+        bubblingMouseEvents: false
+      };
+    }
+
+    const markersByWork = Object.entries(workData).reduce((acc, [key, work]) => {
+      if (!window.OBRAS_INDICADORES.hasCoordinates(work)) return acc;
+      const marker = L.circleMarker(work.latlng, getMarkerStyle(work));
+      marker.options.title = work.title;
+      marker.work = work;
+      marker.on("click", () => openMapPopup(key));
+      acc[key] = marker;
+      return acc;
+    }, {});
+
+    function syncMarkerLayer(visibleWorkKeys) {
+      markerLayer.clearLayers();
+      const orderedKeys = [...visibleWorkKeys];
+      if (activeUniverse === "modelo") orderedKeys.sort((a,b) => workData[a].probabilidad_paralizacion - workData[b].probabilidad_paralizacion);
+      orderedKeys.forEach((key) => {
+        if (markersByWork[key]) markerLayer.addLayer(markersByWork[key]);
+      });
+      if (!leafletMap.hasLayer(markerLayer)) markerLayer.addTo(leafletMap);
+    }
+
+    function updateMarkerZoomSize() {
+      markerLayer.eachLayer((marker) => {
+        marker.setStyle(getMarkerStyle(marker.work));
+      });
+    }
+
+    updateMarkerZoomSize();
+    leafletMap.on("zoomend", updateMarkerZoomSize);
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((item) => item.classList.remove("active"));
+        panels.forEach((panel) => panel.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.add("active");
+        if (tab.dataset.tab === "dashboard") {
+          requestAnimationFrame(() => {
+            leafletMap.invalidateSize();
+            applyFilters();
+          });
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    function matchesFilter(work) {
+      const keyword = normalizeSearch(filterControls.keyword.value);
+      const selectedRegion = filterControls.departamento.value;
+      const selectedNivel = filterControls.nivel.value;
+      const selectedSector = filterControls.sector.value;
+      const selectedCausa = filterControls.causa.value;
+      const selectedCosto = filterControls.costo.value;
+      const selectedTiempo = filterControls.tiempo.value;
+      const costClass = getCostClass(work.cost);
+      const paralysisBucket = getParalysisBucket(work.fecha_inicio_max_interrupcion);
+      const searchableText = workSearchIndex.get(work) || "";
+      const keywordTerms = keyword.split(" ").filter(Boolean);
+      const matchesKeyword = keywordTerms.every((term) => searchableText.includes(term));
+
+      return matchesUniverse(work) && matchesKeyword
+        && (selectedRegion === "Todos" || work.region === selectedRegion)
+        && (selectedNivel === "Todos" || work.nivel === selectedNivel)
+        && (selectedSector === "Todos" || work.sector === selectedSector)
+        && (work.universo === "modelo" || selectedCausa === "Todas" || work.causa === selectedCausa)
+        && (selectedCosto === "todos" || selectedCosto === costClass)
+        && (selectedTiempo === "todos" || selectedTiempo === paralysisBucket)
+        && (filterControls.clasificacion.value === "todos" || (work.clasificaciones || []).includes(filterControls.clasificacion.value));
+    }
+
+    function formatMoneyMillions(value) {
+      if (!Number.isFinite(value)) return "N/D";
+      if (value < 1) {
+        return `S/ ${Math.round(value * 1000).toLocaleString("es-PE")} mil`;
+      }
+      const amount = value >= 1000 ? value / 1000 : value;
+      const formatted = amount.toLocaleString("es-PE", {
+        minimumFractionDigits: (value >= 1000 || amount < 10) && amount % 1 !== 0 ? 1 : 0,
+        maximumFractionDigits: value >= 1000 || amount < 10 ? 1 : 0
+      });
+      return value >= 1000 ? `S/ ${formatted} mil mill.` : `S/ ${formatted} mill.`;
+    }
+
+    function formatPeople(value) {
+      if (value >= 1000000) return `${(value / 1000000).toFixed(1)} mill.`;
+      if (value >= 1000) return `${Math.round(value / 1000)} mil`;
+      return String(value);
+    }
+
+    function districtKey(work) {
+      return normalizeSearch(`${work.region}|${work.provincia}|${work.distrito}`);
+    }
+
+    function monthsSince(dateText) {
+      if (!dateText) return null;
+      const start = new Date(`${dateText}T00:00:00`);
+      if (Number.isNaN(start.getTime())) return null;
+      const now = new Date("2026-09-30T12:00:00");
+      let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+      if (now.getDate() < start.getDate()) months -= 1;
+      return Math.max(months, 0);
+    }
+
+    function getParalysisBucket(dateText) {
+      const months = monthsSince(dateText);
+      if (months === null) return "sin-fecha";
+      if (months <= 6) return "0-6";
+      if (months <= 12) return "6-12";
+      if (months <= 24) return "12-24";
+      if (months <= 36) return "24-36";
+      return "36-plus";
+    }
+
+    function adjustedPopulation(works) {
+      return window.OBRAS_INDICADORES.population(works);
+    }
+
+    function normalizeSearch(value) {
+      return (value || "")
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function sortCauseEntries(entries) {
+      return entries.sort((a, b) => {
+        const aIsUndetermined = normalizeSearch(a[0]) === undeterminedCause;
+        const bIsUndetermined = normalizeSearch(b[0]) === undeterminedCause;
+        if (aIsUndetermined && !bIsUndetermined) return 1;
+        if (!aIsUndetermined && bIsUndetermined) return -1;
+        return b[1] - a[1];
+      });
+    }
+
+    function populateCauseFilter() {
+      if (activeUniverse === "modelo") {
+        filterControls.causa.replaceChildren(new Option("Todas", "Todas"));
+        return;
+      }
+      const counts = Object.values(workData).filter(matchesUniverse).reduce((acc, work) => {
+        acc[work.causa] = (acc[work.causa] || 0) + 1;
+        return acc;
+      }, {});
+
+      filterControls.causa.innerHTML = '<option>Todas</option>' + sortCauseEntries(Object.entries(counts))
+        .map(([cause]) => `<option>${cause}</option>`)
+        .join("");
+    }
+
+    const workSearchIndex = new Map(Object.values(workData).map((work) => {
+      const facts = work.facts || {};
+      return [work, normalizeSearch([
+        work.title,
+        work.region,
+        work.provincia,
+        work.distrito,
+        work.nivel,
+        work.sector,
+        work.causa,
+        work.fecha_inicio_max_interrupcion,
+        facts["Código Infobras"],
+        facts["CUI"],
+        facts["Entidad"],
+        facts["Ubicación"]
+      ].join(" "))];
+    }));
+
+    function getActiveFilters() {
+      const filters = [
+        ["Palabra clave", filterControls.keyword.value.trim(), ""],
+        ["Departamento", filterControls.departamento.value, "Todos"],
+        ["Nivel", filterControls.nivel.value, "Todos"],
+        ["Sector", filterControls.sector.value, "Todos"],
+        ["Causa", filterControls.causa.value, "Todas"],
+        ["Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
+        ["Tiempo paralizado", filterControls.tiempo.options[filterControls.tiempo.selectedIndex].text, "Todos"],
+        ["Priorización", filterControls.clasificacion.options[filterControls.clasificacion.selectedIndex].text, "Todas"]
+      ];
+      return filters.filter(([, value, defaultValue]) => value !== defaultValue);
+    }
+
+    function updateFilterStatus() {
+      const activeFilters = getActiveFilters();
+      const hasFilters = activeFilters.length > 0;
+      filterStatus.classList.toggle("active", hasFilters);
+      clearFiltersButton.textContent = "Limpiar filtros";
+      filterChips.innerHTML = activeFilters
+        .map(([label, value]) => `<span class="filter-chip">${label}: ${value}</span>`)
+        .join("");
+    }
+
+    function updateKpis(visibleWorks) {
+      const investment = window.OBRAS_INDICADORES.financial(visibleWorks, "investmentCost");
+      const saldo = window.OBRAS_INDICADORES.financial(visibleWorks, "investmentSaldo");
+      const people = adjustedPopulation(visibleWorks);
+      const regionalGov = visibleWorks.filter((work) => normalizeSearch(work.nivel) === "gobierno regional").length;
+      const localGov = visibleWorks.filter((work) => normalizeSearch(work.nivel) === "gobierno local").length;
+      const regional = regionalGov + localGov;
+      const scoped = getActiveFilters().length > 0 ? "según filtros activos" : "total de obras visibles";
+
+      kpiEls.obras.textContent = visibleWorks.length.toLocaleString("es-PE");
+      kpiEls.obrasSub.textContent = scoped;
+      kpiEls.inversion.textContent = formatMoneyMillions(investment.total);
+      kpiEls.saldo.textContent = formatMoneyMillions(saldo.total);
+      kpiEls.personas.textContent = people === null ? "N/D" : formatPeople(people);
+      kpiEls.inversion.title = investment.total === null ? "Sin datos" : `S/ ${(investment.total * 1000000).toLocaleString("es-PE", {maximumFractionDigits: 2})}`;
+      kpiEls.saldo.title = saldo.total === null ? "Sin datos" : `S/ ${(saldo.total * 1000000).toLocaleString("es-PE", {maximumFractionDigits: 2})}`;
+      kpiEls.personas.title = people === null ? "Sin datos" : people.toLocaleString("es-PE");
+      document.getElementById("kpi-saldo-sub").textContent = `Sin duplicar CUI · ${saldo.missing} inversiones sin saldo disponible`;
+      document.getElementById("kpi-inversion-sub").textContent = investment.missing ? `Sin duplicar CUI · ${investment.missing} sin costo disponible` : "costo actualizado sin duplicar CUI";
+      document.getElementById("kpi-personas-sub").textContent = "Fuente: SSI";
+      kpiEls.regionales.textContent = regional.toLocaleString("es-PE");
+      kpiEls.regionalesSub.textContent = `${scoped} | GR: ${regionalGov.toLocaleString("es-PE")} | GL: ${localGov.toLocaleString("es-PE")}`;
+    }
+
+    function resetMapView() {
+      leafletMap.fitBounds(initialMapBounds, { padding: [36, 36] });
+    }
+
+    function updateCauseChart(visibleWorks) {
+      causesChart.replaceChildren();
+      if (activeUniverse === "modelo") return;
+      if (!visibleWorks.length) {
+        causesChart.textContent = "Sin obras para los filtros seleccionados.";
+        return;
+      }
+      const counts = new Map();
+      visibleWorks.forEach(work => counts.set(work.causa, (counts.get(work.causa) || 0) + 1));
+      const entries = [...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0], "es"));
+      const main = entries.slice(0,8), others = entries.slice(8);
+      const rows = [...main];
+      if (others.length) rows.push(["Otras", others.reduce((sum,row) => sum+row[1],0)]);
+      const percent = count => (100*count/visibleWorks.length).toLocaleString("es-PE", {maximumFractionDigits:1}) + "%";
+      const shortLabels = {
+        "Programación presupuestal insuficiente para continuidad":"Programación presupuestal",
+        "Contrato resuelto o incumplimiento contractual":"Incumplimiento contractual",
+        "Causal no determinada con detalle suficiente":"Detalle insuficiente",
+        "Deficiencias u observaciones del expediente técnico":"Expediente técnico",
+        "Controversia legal o arbitral que bloquea la continuidad":"Controversias legales",
+        "Saldo de obra sin expediente técnico aprobado":"Saldo sin expediente",
+        "Evento climático o condición externa":"Eventos externos",
+        "Falta de pago de valorizaciones o deuda contractual":"Falta de pago"
+      };
+      const summary = document.createElement("p");
+      summary.className = "cause-chart-summary";
+      summary.textContent = `${visibleWorks.length.toLocaleString("es-PE")} obras · Porcentaje sobre las obras de los filtros activos. Pulsa una causal para filtrar el mapa.`;
+      causesChart.append(summary);
+      const bars = document.createElement("div");bars.className = "cause-columns";
+      bars.style.setProperty("--cause-columns", rows.length);
+      const maximum = Math.max(...rows.map(row=>row[1]));
+      rows.forEach(([cause,count]) => {
+        const grouped = cause === "Otras";
+        const item = document.createElement(grouped ? "div" : "button");
+        item.className = "cause-column" + (grouped ? " grouped" : "");
+        if (!grouped) item.type = "button";
+        item.dataset.cause = cause; item.dataset.count = count;
+        item.title = `${cause}: ${count.toLocaleString("es-PE")} obras (${percent(count)})`;
+        item.setAttribute("aria-label", item.title + (grouped ? ". Detalle debajo del gráfico." : ". Filtrar por esta causal."));
+        const plot = document.createElement("span");plot.className = "cause-plot";
+        const fill = document.createElement("span");fill.className = "cause-column-fill";
+        fill.style.height = `${count/maximum*100}%`;
+        const amount = document.createElement("span");amount.className = "cause-count";amount.textContent = count.toLocaleString("es-PE");
+        const pct = document.createElement("span");pct.className = "cause-percent";pct.textContent = percent(count);
+        // Tiny bars use a compact label attached to their base so the percentage stays legible.
+        if(count/maximum < .14) fill.classList.add("tiny");
+        fill.append(amount,pct);plot.append(fill);
+        const label = document.createElement("span");label.className = "cause-column-label";label.textContent = grouped ? `Otras (${others.length} causas)` : (shortLabels[cause] || cause);
+        item.append(plot,label);bars.append(item);
+        if(!grouped) item.addEventListener("click",()=>{filterControls.causa.value=cause;applyFilters();});
+      });
+      causesChart.append(bars);
+      if(others.length){
+        const note=document.createElement("div");note.className="cause-others-note";
+        const title=document.createElement("strong");title.textContent=`Causales agrupadas en «Otras» (${others.reduce((sum,row)=>sum+row[1],0).toLocaleString("es-PE")} obras):`;
+        const list=document.createElement("ul");
+        others.forEach(([cause,count])=>{const item=document.createElement("li");item.textContent=`${cause}: ${count.toLocaleString("es-PE")} ${count===1?"obra":"obras"}.`;list.append(item);});
+        note.append(title,list);causesChart.append(note);
+      }
+    }
+
+    function renderPriorityTable() {
+      priorityTableBody.innerHTML = Object.values(originalWorkData)
+        .sort((a, b) => b.cost - a.cost)
+        .slice(0, 50)
+        .map((work, index) => {
+          const facts = work.facts || {};
+          return `<tr>
+            <td><span class="score" style="background:${work.statusColor}">${index + 1}</span></td>
+            <td>${facts["Código Infobras"] || "N/D"}</td>
+            <td>${facts["CUI"] || "N/D"}</td>
+            <td>${work.title}</td>
+            <td>${work.region}</td>
+            <td>${work.sector}</td>
+            <td>${formatMoneyMillions(work.cost)}</td>
+            <td>${formatMoneyMillions(work.saldo)}</td>
+            <td>${work.causa}</td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    function applyFilters() {
+      const visibleWorkKeys = new Set();
+      const visibleWorks = [];
+
+      Object.entries(workData).forEach(([key, work]) => {
+        const visible = matchesFilter(work);
+        if (visible) {
+          visibleWorkKeys.add(key);
+          visibleWorks.push(work);
+        }
+      });
+
+      syncMarkerLayer(visibleWorkKeys);
+
+      if (activePopupWork && !visibleWorkKeys.has(activePopupWork)) {
+        closeMapPopup();
+      }
+
+      const visibleLatLngs = Array.from(visibleWorkKeys).map((key) => workData[key]).filter(window.OBRAS_INDICADORES.hasCoordinates).map(work => work.latlng);
+      if (visibleLatLngs.length > 0) {
+        leafletMap.fitBounds(visibleLatLngs, { padding: [48, 48], maxZoom: 7 });
+      }
+
+      updateFilterStatus();
+      updateKpis(visibleWorks);
+      updateCauseChart(visibleWorks);
+      document.body.classList.remove("loading-kpis");
+    }
+
+    function getFactGroup(label) {
+      const normalizedLabel = normalizeSearch(label);
+      const identityLabels = [
+        "codigo infobras",
+        "cui",
+        "entidad",
+        "ubicacion",
+        "nivel de gobierno"
+      ];
+      if (normalizedLabel === "codigo infobras" || normalizedLabel === "cui") return "identity compact";
+      if (identityLabels.includes(normalizedLabel)) return "identity";
+      if (normalizedLabel === "monto actualizado") return "status status-money";
+      if (normalizedLabel === "saldo por ejecutar") return "status status-balance";
+      if (normalizedLabel === "avance fisico") return "status status-progress";
+      if (normalizedLabel === "tiempo paralizado") return "status status-time";
+      if (normalizedLabel === "causal de paralizacion" || normalizedLabel === "causal documentada") return "status status-cause";
+      if (normalizedLabel === "poblacion potencialmente afectada") return "status status-population";
+      return "";
+    }
+
+    function getFactIcon(label) {
+      const icons = {
+        "codigo infobras": "hash",
+        "cui": "file-text",
+        "entidad": "landmark",
+        "ubicacion": "map-pin",
+        "nivel de gobierno": "users",
+        "monto actualizado": "coins",
+        "saldo por ejecutar": "hand-coins",
+        "avance fisico": "chart-no-axes-combined",
+        "tiempo paralizado": "clock-3",
+        "causal de paralizacion": "triangle-alert",
+        "poblacion potencialmente afectada": "users"
+      };
+      return icons[normalizeSearch(label)] || "circle-dot";
+    }
+
+    function popupSectionTitle(icon, title) {
+      return `<div class="popup-section-title"><i data-lucide="${icon}" aria-hidden="true"></i><span>${title}</span></div>`;
+    }
+
+    function renderFacts(facts) {
+      const entries = Object.entries(facts);
+      const byLabel = new Map(entries.map(([label, value]) => [normalizeSearch(label), [label, value]]));
+      const identityOrder = ["codigo infobras", "cui", "entidad", "ubicacion", "nivel de gobierno"];
+      const statusOrder = [
+        "monto actualizado",
+        "saldo por ejecutar",
+        "avance fisico",
+        "tiempo paralizado",
+        "causal de paralizacion",
+        "causal documentada",
+        "poblacion potencialmente afectada"
+      ];
+      const used = new Set();
+      const renderRow = ([label, value], extraClass = "") => {
+        used.add(normalizeSearch(label));
+        if (label === "Sustento documental") return `<details class="popup-evidence"><summary>Sustento documental de la causal</summary><p>${value}</p></details>`;
+        const isLink = label.startsWith("Datos de ");
+        if (isLink) {
+          return `<div class="popup-link-fact"><span class="popup-link-label"><span>${label}</span><i data-lucide="external-link" aria-hidden="true"></i></span><strong>${value}</strong></div>`;
+        }
+        const displayLabel = label === "Coordenadas" ? "Ubicación" : label;
+        const displayValue = label === "Población potencialmente afectada" && value === "No disponible con validación distrital" ? "No disponible" : value;
+        const group = getFactGroup(label);
+        return `<div class="popup-fact ${group} ${extraClass}"><span class="popup-fact-icon" aria-hidden="true"><i data-lucide="${getFactIcon(displayLabel)}"></i></span><span class="popup-fact-content"><span class="popup-fact-label">${displayLabel}</span><strong>${displayValue}</strong></span></div>`;
+      };
+      const identityRows = identityOrder
+        .filter((key) => byLabel.has(key))
+        .map((key) => renderRow(byLabel.get(key), "half"))
+        .join("");
+      const statusRows = statusOrder
+        .filter((key) => byLabel.has(key))
+        .map((key) => renderRow(byLabel.get(key), key.startsWith("causal ") ? "full-detail" : "half"))
+        .join("");
+      const otherRows = entries
+        .filter(([label]) => !used.has(normalizeSearch(label)) && !label.startsWith("Datos de ") && normalizeSearch(label) !== "revision de ubicacion")
+        .map((entry) => renderRow(entry, entry[0] === "Alertas" ? "full-detail" : "half"))
+        .join("");
+      const linkRows = entries
+        .filter(([label]) => label.startsWith("Datos de "))
+        .map((entry) => renderRow(entry))
+        .join("");
+      const rows = `
+        ${popupSectionTitle("clipboard-list", "Datos generales")}
+        ${identityRows}
+        ${popupSectionTitle("chart-no-axes-combined", "Datos de ejecución física y financiera")}
+        ${statusRows}
+        ${otherRows}
+        ${popupSectionTitle("info", "Información complementaria")}
+        <div class="popup-links-row">${linkRows}</div>
+      `;
+      return rows;
+    }
+
+    function fitPopupTitle() {
+      const titleElement = document.getElementById("popup-title");
+      if (!titleElement) return;
+      titleElement.classList.remove("title-truncated");
+      titleElement.style.removeProperty("font-size");
+    }
+
+    function fitMapPopup() {
+      fitPopupTitle();
+    }
+
+    function openMapPopup(workKey) {
+      const work = workData[workKey];
+      if (!work) return;
+
+      const titleElement = document.getElementById("popup-title");
+      titleElement.textContent = work.title;
+      titleElement.title = work.title;
+      titleElement.className = "";
+      titleElement.style.fontSize = "";
+      document.getElementById("popup-subtitle").textContent = work.subtitle;
+      document.getElementById("popup-facts").innerHTML = renderFacts(work.facts);
+      if (window.lucide) window.lucide.createIcons();
+      const satelliteOpen = document.getElementById("satellite-open");
+      if (satelliteOpen) {
+        satelliteOpen.disabled = !window.OBRAS_INDICADORES.hasCoordinates(work);
+        satelliteOpen.title = satelliteOpen.disabled ? "Sin coordenadas verificables" : "Ver seguimiento satelital";
+        satelliteOpen.onclick = () => openSatelliteModal(work);
+      }
+      if (shareButton) {
+        shareButton.onclick = () => openShareDialog(work, false);
+        shareButton.innerHTML = shareIconSvg();
+        shareButton.classList.remove("copied");
+        shareButton.title = "Compartir obra";
+        shareButton.setAttribute("aria-label", "Compartir obra");
+      }
+      mapPopup.style.borderTopColor = work.statusColor;
+      mapPopup.classList.add("active");
+      activePopupWork = workKey;
+      mapPopup.scrollTop = 0;
+      fitMapPopup();
+    }
+
+    async function getWaybackItems() {
+      if (waybackItems) return waybackItems;
+      const response = await fetch(waybackConfigUrl);
+      const config = await response.json();
+      waybackItems = Object.entries(config)
+        .map(([releaseNum, item]) => {
+          const match = item.itemTitle.match(/(\d{4})-(\d{2})-(\d{2})/);
+          const releaseDate = match ? match[0] : "";
+          return {
+            releaseNum,
+            releaseDate,
+            year: releaseDate ? Number(releaseDate.slice(0, 4)) : null,
+            itemTitle: item.itemTitle,
+            itemURL: item.itemURL
+          };
+        })
+        .filter((item) => item.year)
+        .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate));
+      return waybackItems;
+    }
+
+    function buildSatellitePeriods(work, items) {
+      const currentYear = new Date().getFullYear();
+      const firstYear = 2017;
+      const latestByYear = new Map();
+      items
+        .filter((item) => item.year >= firstYear && item.year <= currentYear)
+        .forEach((item) => latestByYear.set(item.year, item));
+      return Array.from(latestByYear.entries()).map(([year, item]) => ({
+        label: String(year),
+        year,
+        releaseDate: item.releaseDate,
+        item
+      }));
+    }
+
+    function tileCoordinates(lat, lon, zoom) {
+      const scale = 2 ** zoom;
+      return {
+        x: Math.floor(((lon + 180) / 360) * scale),
+        y: Math.floor(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * scale)
+      };
+    }
+
+    async function tileFingerprint(item, work, zoom = 17) {
+      const { x, y } = tileCoordinates(work.latlng[0], work.latlng[1], zoom);
+      const tileUrl = tileUrlFromWayback(item)
+        .replace("{z}", String(zoom))
+        .replace("{y}", String(y))
+        .replace("{x}", String(x));
+      const response = await fetch(tileUrl, { cache: "force-cache" });
+      if (!response.ok) throw new Error(`Imagen Esri no disponible: ${response.status}`);
+      const blob = await response.blob();
+      if (typeof createImageBitmap === "function" && typeof OffscreenCanvas === "function") {
+        const bitmap = await createImageBitmap(blob);
+        const canvas = new OffscreenCanvas(16, 16);
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        context.drawImage(bitmap, 0, 0, 16, 16);
+        bitmap.close();
+        const pixels = context.getImageData(0, 0, 16, 16).data;
+        const signature = [];
+        for (let index = 0; index < pixels.length; index += 4) {
+          signature.push(Math.round((pixels[index] * 0.299) + (pixels[index + 1] * 0.587) + (pixels[index + 2] * 0.114)));
+        }
+        return signature;
+      }
+      const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+      return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    }
+
+    function sameTileFingerprint(first, second) {
+      if (typeof first === "string" || typeof second === "string") return first === second;
+      if (!first || !second || first.length !== second.length) return false;
+      const meanDifference = first.reduce((total, value, index) => total + Math.abs(value - second[index]), 0) / first.length;
+      return meanDifference < 4;
+    }
+
+    async function distinctSatellitePeriods(periods, work) {
+      const checked = await Promise.all(periods.map(async (period) => {
+        try {
+          return { period, fingerprint: await tileFingerprint(period.item, work) };
+        } catch {
+          return null;
+        }
+      }));
+      const unique = [];
+      const fingerprints = [];
+      checked.filter(Boolean).forEach(({ period, fingerprint }) => {
+        if (fingerprints.some((saved) => sameTileFingerprint(saved, fingerprint))) return;
+        fingerprints.push(fingerprint);
+        unique.push(period);
+      });
+      return unique.length ? unique : periods.slice(-1);
+    }
+
+    function buildGoogleEarthProPeriods(work) {
+      return googleEarthProImages(work)
+        .filter((capture) => capture && capture.src && capture.date)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((capture) => ({
+          label: capture.date.slice(0, 4),
+          year: Number(capture.date.slice(0, 4)),
+          releaseDate: capture.date,
+          capture,
+          source: "google-pro"
+        }));
+    }
+
+    function itemForYear(items, year) {
+      const sameYear = items.filter((item) => item.year === year);
+      if (sameYear.length) return sameYear[sameYear.length - 1];
+      return items.filter((item) => item.year < year).at(-1) || items[items.length - 1];
+    }
+
+    function formatReleaseDate(releaseDate) {
+      if (!releaseDate) return "Sin fecha";
+      const [year, month, day] = releaseDate.split("-");
+      return `${day}/${month}/${year}`;
+    }
+
+    function formatNumericMonthYear(releaseDate) {
+      if (!releaseDate) return "Sin fecha";
+      const [year, month] = releaseDate.split("-");
+      return `${month}-${year}`;
+    }
+
+    function parsePeruDate(dateText) {
+      const match = String(dateText || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return null;
+      return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+    }
+
+    function dateFromInfobras(work) {
+      const code = work?.facts?.["Código Infobras"];
+      return code && window.INFOBRAS_FECHAS ? window.INFOBRAS_FECHAS[code] : null;
+    }
+
+    function declaredStartInfo(work, infobrasDates) {
+      const infobrasDate = infobrasDates?.fecha_inicio_obra || "";
+      if (parsePeruDate(infobrasDate)) return { date: infobrasDate, source: "INFOBRAS" };
+      const investmentDate = work.fecha_inicio_declarada || work.facts["Fecha de inicio declarada"] || "";
+      const isoDate = String(investmentDate).match(/^(\d{4})-(\d{2})-(\d{2})(?:T.*)?$/);
+      if (isoDate) return { date: `${isoDate[3]}/${isoDate[2]}/${isoDate[1]}`, source: "Base del corte" };
+      if (parsePeruDate(investmentDate)) return { date: investmentDate, source: "Invierte.pe / SSI" };
+      return { date: "No disponible", source: "" };
+    }
+
+    function reliableParalysisDate(work, infobrasDates) {
+      const start = parsePeruDate(infobrasDates?.fecha_inicio_obra);
+      const paralysis = parsePeruDate(infobrasDates?.fecha_paralizacion_infobras);
+      if (start && paralysis && paralysis >= start) return infobrasDates.fecha_paralizacion_infobras;
+      if (work.fecha_inicio_max_interrupcion) return formatReleaseDate(work.fecha_inicio_max_interrupcion);
+      return "No disponible";
+    }
+
+    function tileUrlFromWayback(item) {
+      return item.itemURL
+        .replace("{level}", "{z}")
+        .replace("{row}", "{y}")
+        .replace("{col}", "{x}");
+    }
+
+    function googleTileUrl() {
+      return "https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}";
+    }
+
+    function setSatelliteMode(mode) {
+      const showGoogle = mode === "google";
+      const showGooglePro = mode === "google-pro";
+      satelliteGoogleProImage.classList.remove("active");
+      satelliteGoogleProImage.style.display = "none";
+      satelliteGoogleProPanel.classList.toggle("active", false);
+      document.querySelector(".satellite-pin").style.display = "block";
+      satelliteReset.style.display = "inline-flex";
+      document.querySelector(".satellite-timebar").style.display = showGoogle ? "none" : "grid";
+      satelliteProviderNote.classList.toggle("active", showGoogle || showGooglePro);
+      satelliteProviderNote.classList.toggle("with-timeline", showGooglePro);
+    }
+
+    function googleEarthProImages(work) {
+      const code = work.facts?.["Código Infobras"];
+      const registry = window.GOOGLE_EARTH_PRO_IMAGES || {};
+      return work.google_earth_pro_images || registry[code] || [];
+    }
+
+    function renderSatelliteTimeline(periods, titlePrefix) {
+      satelliteTimeline.innerHTML = periods.map((period, index) => {
+        const isCurrent = index === periods.length - 1;
+        const dateLabel = period.dateLabel || formatReleaseDate(period.releaseDate);
+        const mainLabel = period.timelineLabel || period.label;
+        const detail = period.timelineLabel ? "" : `<strong>${dateLabel}</strong>`;
+        return `<button class="satellite-year ${isCurrent ? "active" : ""}" type="button" data-period="${index}" title="${titlePrefix} ${period.timelineLabel || dateLabel}"><span>${mainLabel}</span>${detail}</button>`;
+      }).join("");
+
+      satelliteTimeline.querySelectorAll(".satellite-year").forEach((button) => {
+        button.addEventListener("click", () => activateSatellitePeriod(Number(button.dataset.period)));
+      });
+    }
+
+    function satelliteNarrative(period, work) {
+      const facts = work.facts || {};
+      const cause = facts["Causal de paralización"] || work.causa || "causal no disponible";
+      const subcause = work.subcausa_paralizacion ? ` Subcausa: ${work.subcausa_paralizacion}.` : "";
+      return `${cause}.${subcause} La causal corresponde a lo declarado por la entidad ejecutora de la obra y al afinamiento aplicado en la base de datos.`;
+    }
+
+    function showGoogleEarthUnavailable() {
+      satelliteGoogleProMessage.textContent = "No hay capturas históricas de Google Earth disponibles para esta obra.";
+      satelliteGoogleProImage.removeAttribute("src");
+      satelliteGoogleProImage.style.display = "none";
+      satelliteGoogleProImage.classList.remove("active");
+      satelliteGoogleProPanel.classList.add("active");
+      satelliteProviderNote.textContent = "";
+      satelliteProviderNote.classList.remove("active", "with-timeline");
+      document.querySelector(".satellite-timebar").style.display = "none";
+      satelliteSource.textContent = "Fuente: Google Earth histórico.";
+    }
+
+    async function setSatelliteLayer(item, work, period, resetView = false) {
+      if (satelliteLayer) satelliteMap.removeLayer(satelliteLayer);
+      setSatelliteMode(satelliteProvider);
+
+      if (satelliteProvider === "google") {
+        satelliteLayer = L.tileLayer(googleTileUrl(), {
+          maxZoom: 21,
+          maxNativeZoom: 21,
+          attribution: "Google Satellite"
+        }).addTo(satelliteMap);
+        if (resetView) resetSatelliteView(18);
+        satelliteProviderNote.textContent = "Imagen satelital de Google disponible como referencia visual dentro del visor.";
+        satelliteSource.textContent = "Fuente: Google satelital. Para revisar cambios, usa Google Earth histórico o Imágenes Esri históricas cuando existan cortes disponibles.";
+        satelliteMap.invalidateSize();
+        satelliteInsight.textContent = satelliteNarrative(period, work);
+        return;
+      }
+
+      if (satelliteProvider === "google-pro") {
+        if (resetView) resetSatelliteView(18);
+        if (period?.capture) {
+          satelliteGoogleProPanel.classList.add("active");
+          satelliteGoogleProImage.classList.remove("active");
+          satelliteGoogleProImage.style.display = "none";
+          satelliteGoogleProImage.onload = () => {
+            if (satelliteProvider !== "google-pro") return;
+            satelliteGoogleProImage.style.display = "block";
+            satelliteGoogleProImage.classList.add("active");
+            satelliteGoogleProPanel.classList.remove("active");
+          };
+          satelliteGoogleProImage.onerror = () => showGoogleEarthUnavailable();
+          satelliteGoogleProImage.src = period.capture.src;
+          satelliteGoogleProImage.alt = `Captura histórica de Google Earth del ${formatReleaseDate(period.capture.date)}`;
+          satelliteProviderNote.textContent = `Captura histórica de Google Earth: ${formatReleaseDate(period.capture.date)}.`;
+          satelliteSource.textContent = `Fuente: Google Earth histórico. Captura fechada: ${formatReleaseDate(period.capture.date)}.`;
+        } else {
+          showGoogleEarthUnavailable();
+        }
+        satelliteInsight.textContent = satelliteNarrative(period, work);
+        return;
+      }
+
+      satelliteMap.setMinZoom(14);
+      satelliteMap.setMaxZoom(20);
+      satelliteLayer = L.tileLayer(tileUrlFromWayback(item), {
+        maxZoom: 20,
+        maxNativeZoom: 17,
+        attribution: "Esri World Imagery Wayback"
+      }).addTo(satelliteMap);
+      if (resetView) resetSatelliteView(18);
+      satelliteProviderNote.textContent = "";
+      satelliteProviderNote.classList.remove("active", "with-timeline");
+      satelliteSource.textContent = "Fuente: archivo histórico de Esri World Imagery. La imagen se presenta como referencia visual y no acredita por sí sola un cambio constructivo.";
+      satelliteMap.invalidateSize();
+      satelliteInsight.textContent = satelliteNarrative(period, work);
+    }
+
+    function resetSatelliteView(zoom = 18) {
+      if (!satelliteMap || !satelliteWork) return;
+      satelliteMap.dragging.enable();
+      satelliteMap.setMaxBounds(null);
+      satelliteMap.setView(satelliteWork.latlng, zoom, { animate: false });
+    }
+
+    function activateSatellitePeriod(index, resetView = false) {
+      if (!satellitePeriods.length || !satelliteWork) return;
+      satelliteCurrentIndex = Math.max(0, Math.min(index, satellitePeriods.length - 1));
+      satelliteTimeline.querySelectorAll(".satellite-year").forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === satelliteCurrentIndex);
+      });
+      const period = satellitePeriods[satelliteCurrentIndex];
+      const selected = period.item || itemForYear(satelliteItems, period.year);
+      if (period.capture) {
+        setSatelliteLayer(null, satelliteWork, period, resetView);
+        return;
+      }
+      if (selected) setSatelliteLayer(selected, satelliteWork, period, resetView);
+    }
+
+    function switchSatelliteProvider(provider) {
+      satelliteProvider = provider;
+      satelliteSourceButtons.forEach((sourceButton) => {
+        sourceButton.classList.toggle("active", sourceButton.dataset.source === provider);
+      });
+
+      if (provider === "google-pro") {
+        satellitePeriods = buildGoogleEarthProPeriods(satelliteWork);
+        if (satellitePeriods.length) {
+          satelliteItems = [];
+          renderSatelliteTimeline(satellitePeriods, "Ver captura de Google Earth del");
+          activateSatellitePeriod(satellitePeriods.length - 1, true);
+        } else {
+          satelliteCurrentIndex = 0;
+          satellitePeriods = [];
+          satelliteTimeline.innerHTML = "";
+          setSatelliteMode("google-pro");
+          setSatelliteLayer(null, satelliteWork, null, true);
+        }
+        return;
+      }
+
+      if (provider === "esri") {
+        getWaybackItems().then(async (items) => {
+          satelliteItems = items;
+          const availablePeriods = buildSatellitePeriods(satelliteWork, satelliteItems);
+          const distinctPeriods = await distinctSatellitePeriods(availablePeriods, satelliteWork);
+          if (satelliteProvider !== "esri") return;
+          satellitePeriods = distinctPeriods.map((period) => ({
+            ...period,
+            timelineLabel: formatNumericMonthYear(period.releaseDate)
+          }));
+          renderSatelliteTimeline(satellitePeriods, "Ver versión Esri de");
+          activateSatellitePeriod(satellitePeriods.length - 1, true);
+        });
+        return;
+      }
+
+      satellitePeriods = [];
+      satelliteItems = [];
+      satelliteTimeline.innerHTML = "";
+      setSatelliteLayer(null, satelliteWork, null, true);
+    }
+
+    async function openSatelliteModal(work) {
+      if (!window.OBRAS_INDICADORES.hasCoordinates(work)) return;
+      satelliteModal.classList.add("active");
+      satelliteModal.setAttribute("aria-hidden", "false");
+      satelliteWork = work;
+      document.getElementById("satellite-title").textContent = work.title;
+      document.getElementById("satellite-title").title = work.title;
+      document.getElementById("satellite-subtitle").textContent = `CUI ${work.facts["CUI"] || "N/D"} | Código INFOBRAS ${work.facts["Código Infobras"] || "N/D"}`;
+      satelliteLocation.textContent = `${work.region} - ${work.provincia} - ${work.distrito}`;
+      const hasGoogleProCaptures = buildGoogleEarthProPeriods(work).length > 0;
+      satelliteProvider = "google";
+      satelliteSourceButtons.forEach((button) => {
+        if (button.dataset.source === "google-pro") {
+          button.disabled = false;
+          button.title = hasGoogleProCaptures
+            ? "Ver capturas históricas de Google Earth"
+            : "Consultar disponibilidad de imágenes históricas para esta obra";
+        }
+        button.classList.toggle("active", button.dataset.source === "google");
+      });
+      setSatelliteMode("google");
+      satelliteSource.textContent = "Fuente: Google satelital. Para revisar cambios, usa Google Earth histórico o Imágenes Esri históricas cuando existan cortes disponibles.";
+      satelliteInsight.textContent = "Cargando lectura temporal...";
+      const infobrasDates = dateFromInfobras(work);
+      const declaredStart = declaredStartInfo(work, infobrasDates);
+      const paralysisStart = reliableParalysisDate(work, infobrasDates);
+      const declaredStartSource = declaredStart.source ? ` <small>(Fuente: ${declaredStart.source})</small>` : "";
+      satelliteWorkSummary.innerHTML = `
+        <span class="satellite-data-row"><strong>Costo actualizado de la inversión:</strong><span>${work.facts["Monto actualizado"] || "No disponible"}</span></span>
+        <span class="satellite-data-row"><strong>Avance físico:</strong><span>${work.facts["Avance físico"] || "No disponible"}</span></span>
+        <span class="satellite-data-row"><strong>Entidad ejecutora:</strong><span>${work.facts["Entidad"] || "No disponible"}</span></span>
+        <span class="satellite-data-row"><strong>Fecha de inicio declarada:</strong><span>${declaredStart.date}${declaredStartSource}</span></span>
+        <span class="satellite-data-row"><strong>Fecha de paralización referencial:</strong><span>${paralysisStart}</span></span>
+      `;
+      setTimeout(async () => {
+        if (!satelliteMap) {
+          satelliteMap = L.map("satellite-map", {
+            zoomControl: true,
+            attributionControl: false,
+            dragging: true,
+            scrollWheelZoom: true,
+            doubleClickZoom: true,
+            boxZoom: false,
+            keyboard: true,
+            touchZoom: true,
+            minZoom: 14,
+            maxZoom: 20
+          }).setView(work.latlng, 18);
+          satelliteMarker = L.circleMarker(work.latlng, {
+            radius: 7,
+            color: "#fff",
+            weight: 3,
+            fillColor: "#27ae60",
+            fillOpacity: 1
+          }).addTo(satelliteMap);
+        } else {
+          satelliteMap.dragging.enable();
+          satelliteMarker.setLatLng(work.latlng);
+          satelliteMap.invalidateSize();
+        }
+
+        satellitePeriods = [];
+        satelliteItems = [];
+        satelliteTimeline.innerHTML = "";
+        setSatelliteLayer(null, work, null, true);
+      }, 120);
+    }
+
+    function closeSatelliteModal() {
+      satelliteModal.classList.remove("active");
+      satelliteModal.setAttribute("aria-hidden", "true");
+    }
+
+    function closeMapPopup() {
+      mapPopup.classList.remove("active");
+      activePopupWork = null;
+    }
+
+    function openSharedWorkFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const workKey = findWorkKeyByShareId(params.get("obra"));
+      if (!workKey) return;
+      const work = workData[workKey];
+      if (!matchesUniverse(work)) setUniverse(work.universo === "modelo" ? "modelo" : "alertas");
+      if (window.OBRAS_INDICADORES.hasCoordinates(work)) leafletMap.setView(work.latlng, Math.max(leafletMap.getZoom(), 13), { animate: false });
+      openMapPopup(workKey);
+      if (params.get("seguimiento") === "1") {
+        setTimeout(() => openSatelliteModal(work), 250);
+      }
+    }
+
+    function isPageReload() {
+      const navigation = performance.getEntriesByType("navigation")[0];
+      return navigation ? navigation.type === "reload" : performance.navigation?.type === 1;
+    }
+
+    mapPopupClose.addEventListener("click", closeMapPopup);
+    satelliteClose.addEventListener("click", closeSatelliteModal);
+    satelliteModal.addEventListener("click", (event) => {
+      if (event.target === satelliteModal) closeSatelliteModal();
+    });
+    satellitePrev.addEventListener("click", () => activateSatellitePeriod(satelliteCurrentIndex - 1));
+    satelliteNext.addEventListener("click", () => activateSatellitePeriod(satelliteCurrentIndex + 1));
+    satelliteReset.addEventListener("click", () => resetSatelliteView());
+    satelliteShare.addEventListener("click", (event) => {
+      event.stopPropagation();
+      openShareDialog(satelliteWork, true);
+    });
+    satelliteSourceButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        switchSatelliteProvider(button.dataset.source);
+      });
+    });
+    shareDialogClose.addEventListener("click", closeShareDialog);
+    shareDialog.addEventListener("click", (event) => {
+      if (event.target === shareDialog) closeShareDialog();
+    });
+    shareCopy.addEventListener("click", () => copyActiveShareUrl());
+    shareInstagram.addEventListener("click", shareToInstagram);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeShareDialog();
+        closeSatelliteModal();
+        closeMapPopup();
+      }
+    });
+
+    Object.values(filterControls).forEach((control) => {
+      control.addEventListener("change", applyFilters);
+    });
+    let keywordInputTimer = null;
+    filterControls.keyword.addEventListener("input", () => {
+      clearTimeout(keywordInputTimer);
+      keywordInputTimer = setTimeout(applyFilters, 160);
+    });
+
+    function resetFilters() {
+      filterControls.keyword.value = "";
+      filterControls.departamento.value = "Todos";
+      filterControls.nivel.value = "Todos";
+      filterControls.sector.value = "Todos";
+      filterControls.causa.value = "Todas";
+      filterControls.costo.value = "todos";
+      filterControls.tiempo.value = "todos";
+      filterControls.clasificacion.value = "todos";
+      closeMapPopup();
+      applyFilters();
+    }
+
+    clearFiltersButton.addEventListener("click", resetFilters);
+    resetMapButton.addEventListener("click", resetMapView);
+
+    document.querySelectorAll(".map-layer-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".map-layer-btn").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        setMapBaseLayer(button.dataset.base);
+      });
+    });
+
+    fullscreenButton.addEventListener("click", () => {
+      const isFullscreen = peruMap.classList.toggle("fullscreen-map");
+      fullscreenButton.textContent = isFullscreen ? "×" : "⛶";
+      fullscreenButton.title = isFullscreen ? "Salir de pantalla completa" : "Pantalla completa";
+      fullscreenButton.setAttribute("aria-label", fullscreenButton.title);
+      setTimeout(() => {
+        leafletMap.invalidateSize();
+        fitMapPopup();
+      }, 180);
+    });
+
+    window.addEventListener("resize", fitMapPopup);
+
+    document.querySelectorAll("[data-universe]").forEach(button => button.addEventListener("click", () => setUniverse(button.dataset.universe)));
+    updateUniversePresentation();
+    populateUniverseFilters();
+    resetFilters();
+    renderPriorityTable();
+    const requestedTab = {descargables:"reportes",priorizacion:"priorizacion"}[appParams.get("vista")];
+    if (requestedTab) document.querySelector(`[data-tab="${requestedTab}"]`).click();
+    setTimeout(openSharedWorkFromUrl, 250);
+
+    const welcomeCarousel = document.getElementById("welcome-carousel");
+    const welcomeSlides = [...welcomeCarousel.querySelectorAll(".welcome-slide")];
+    const welcomePause = document.getElementById("welcome-pause");
+    const previousWelcomeOverflow = document.body.style.overflow;
+    let welcomeSlide = 0;
+    let welcomeTimer;
+    let welcomePaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function scheduleWelcome() {
+      clearTimeout(welcomeTimer);
+      welcomePause.textContent = welcomePaused ? "▶" : "Ⅱ";
+      welcomePause.setAttribute("aria-label", welcomePaused ? "Reanudar avisos" : "Pausar avisos");
+      welcomePause.title = welcomePause.getAttribute("aria-label");
+      if (!welcomePaused && welcomeCarousel.open && !document.hidden) {
+        welcomeTimer = setTimeout(() => {showWelcomeSlide(welcomeSlide + 1); scheduleWelcome();}, 15000);
+      }
+    }
+    function showWelcomeSlide(index) {
+      welcomeSlide = (index + welcomeSlides.length) % welcomeSlides.length;
+      welcomeSlides.forEach((slide, i) => {slide.hidden = i !== welcomeSlide;});
+      welcomeCarousel.style.setProperty("--welcome-ratio", "1");
+      welcomeCarousel.querySelectorAll(".welcome-dot").forEach((dot, i) => dot.setAttribute("aria-current", String(i === welcomeSlide)));
+    }
+    function pauseWelcome() {welcomePaused = true; scheduleWelcome();}
+    function closeWelcomeCarousel() {
+      clearTimeout(welcomeTimer);
+      welcomeCarousel.close();
+      document.body.style.overflow = previousWelcomeOverflow;
+      document.querySelector('.nav-tabs button.active').focus({preventScroll:true});
+    }
+    for (const id of ["model-notice-close", "fen-welcome-close"]) {
+      document.getElementById(id).addEventListener("click", closeWelcomeCarousel);
+    }
+    for (const [id, step] of [["welcome-prev", -1], ["welcome-next", 1]]) {
+      document.getElementById(id).addEventListener("click", () => {pauseWelcome(); showWelcomeSlide(welcomeSlide + step);});
+    }
+    welcomeCarousel.querySelectorAll(".welcome-dot").forEach(dot => dot.addEventListener("click", () => {
+      pauseWelcome(); showWelcomeSlide(Number(dot.dataset.index));
+    }));
+    welcomePause.addEventListener("click", () => {welcomePaused = !welcomePaused; scheduleWelcome();});
+    welcomeCarousel.addEventListener("cancel", event => {event.preventDefault(); closeWelcomeCarousel();});
+    welcomeCarousel.querySelector(".welcome-stage").addEventListener("mouseenter", () => clearTimeout(welcomeTimer));
+    welcomeCarousel.querySelector(".welcome-stage").addEventListener("mouseleave", scheduleWelcome);
+    welcomeCarousel.addEventListener("keydown", event => {
+      if (!(event.target === welcomePause && ["Enter", " "].includes(event.key))) pauseWelcome();
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault(); showWelcomeSlide(welcomeSlide + (event.key === "ArrowRight" ? 1 : -1));
+        document.getElementById(event.key === "ArrowRight" ? "welcome-next" : "welcome-prev").focus();
+      }
+      if (event.key === "Tab") {
+        const buttons = [...welcomeCarousel.querySelectorAll('button:not(:disabled)')].filter(b => b.getClientRects().length);
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === welcomeCarousel)) {event.preventDefault(); last.focus();}
+        else if (!event.shiftKey && document.activeElement === last) {event.preventDefault(); first.focus();}
+      }
+    });
+    welcomeCarousel.addEventListener("focusin", event => {
+      if (event.target !== welcomeCarousel && event.target !== welcomePause) pauseWelcome();
+    });
+    document.addEventListener("visibilitychange", scheduleWelcome);
+    document.getElementById("model-notice-view").addEventListener("click", () => {
+      closeWelcomeCarousel();
+      document.querySelector('[data-tab="dashboard"]').click();
+      setUniverse("modelo");
+      resetFilters();
+      peruMap.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+    document.getElementById("model-notice-research").addEventListener("click", () => {
+      pauseWelcome();
+      window.open("metodologia_modelo_prediccion_20261127.pdf", "_blank", "noopener,noreferrer");
+    });
+    document.getElementById("fen-welcome-view").addEventListener("click", () => {
+      closeWelcomeCarousel();
+      document.querySelector('[data-tab="dashboard"]').click();
+      resetFilters();
+      setUniverse("alertas");
+      filterControls.clasificacion.value = "fen";
+      applyFilters();
+      filterControls.clasificacion.focus({preventScroll:true});
+      peruMap.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+    // La presentación inicial está ahora en la portada; los avisos conservan su enlace directo.
+    if (appParams.get("aviso") === "1") {
+      welcomeCarousel.showModal();
+      welcomeCarousel.focus({preventScroll:true});
+      document.body.style.overflow = "hidden";
+      welcomePaused = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scheduleWelcome();
+    }
+
+  </script>
+</body>
+</html>
