@@ -84,6 +84,9 @@
 .explore-option h3{font-size:1.8rem;line-height:1.2;letter-spacing:-.025em}
 .explore-option p{max-width:360px;color:var(--muted);font-size:1rem;line-height:1.7;margin:16px 0 26px}
 .explore-option .button{margin-top:auto;font-size:.9375rem;min-height:48px}
+.button-blue{background:var(--navy);border-color:var(--navy);color:#fff}
+.button-blue:hover{background:var(--navy-dark);border-color:var(--navy-dark)}
+.guide-navigation{align-self:center}
 
 /* Proceso de construcción del modelo. */
 .method-heading{grid-template-columns:1fr .85fr;gap:60px;align-items:center}
