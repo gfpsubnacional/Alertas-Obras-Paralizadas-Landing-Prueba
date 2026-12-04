@@ -30,6 +30,12 @@ Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Per
 - La sección de priorización de las 50 obras de mayor costo se conserva oculta en esta versión de prueba.
 - Sección Descargables con documentos de referencia e historial mensual de bases y reportes.
 
+## Tutorial del Dashboard
+
+El Dashboard incluye un recorrido interactivo de nueve pasos con Driver.js 1.14.0. Se muestra automáticamente una sola vez; el botón «?» permite repetirlo. Completarlo, omitirlo o cerrarlo conserva la preferencia en `localStorage`, con una clave independiente para este repositorio. El tour no se activa en la portada ni en Descargables.
+
+El ejemplo utiliza las mismas funciones de filtros, mapa y fichas del aplicativo. Al salir se restauran la sección, filtros, encuadre del mapa y ficha que estaban abiertos. La librería y su licencia MIT se conservan en `assets/vendor/driverjs/`. Los estilos y la lógica están en `assets/dashboard-tour.css` y `assets/dashboard-tour.js`.
+
 ## Uso
 
 La URL principal abre la portada. Sus botones llevan al aplicativo; allí, «Inicio» permite volver. Los enlaces antiguos a obras compartidas desde la raíz redirigen automáticamente a su ficha en `aplicativo.html`. La rama `main` contiene la única versión vigente para publicación.

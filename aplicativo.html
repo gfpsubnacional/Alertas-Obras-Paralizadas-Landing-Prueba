@@ -2895,8 +2895,9 @@
       .hero-blue h1{font-size:clamp(1.05rem,5.8vw,1.5rem)}
     }
   </style>
-  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-review17">
-  <link rel="stylesheet" href="assets/dashboard-help.css?v=20261204-review17">
+  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour1">
+  <link rel="stylesheet" href="assets/vendor/driverjs/driver.css?v=1.14.0">
+  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour1">
 </head>
 <body class="loading-kpis">
   <header class="gfp-header">
@@ -2904,10 +2905,10 @@
       <span class="gfp-header-preview">VERSIÓN DE PRUEBA</span>
       <nav aria-label="Navegación principal">
         <ul class="nav-tabs">
-          <li><a class="gfp-header-home" href="./?v=20261204-review17" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a class="gfp-header-home" href="./?v=20261204-tour1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
           <li><button class="active" data-tab="dashboard" type="button" aria-current="page">Dashboard</button></li>
           <li><button data-tab="reportes" type="button">Descargables</button></li>
-          <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Cómo usar el aplicativo" aria-expanded="false" aria-controls="dashboard-help-panel"><span aria-hidden="true">?</span></button></li>
+          <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Ver tutorial del Dashboard" title="Ver tutorial del Dashboard" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button></li>
         </ul>
       </nav>
     </div>
@@ -2915,25 +2916,7 @@
   </header>
 
   <section id="tab-dashboard" class="tab-panel active">
-    <dialog class="dashboard-help" id="dashboard-help-panel" aria-labelledby="dashboard-help-title">
-      <div class="dashboard-help-clip">
-        <section class="dashboard-help-card" aria-labelledby="dashboard-help-title">
-          <div class="dashboard-help-heading"><h2 id="dashboard-help-title">¿Cómo usar el aplicativo?</h2><button class="dashboard-help-close" id="dashboard-help-close" type="button" aria-label="Cerrar ayuda">×</button></div>
-          <div class="dashboard-help-tabs" role="tablist" aria-label="Pasos para usar el aplicativo">
-            <button id="dashboard-help-tab1" type="button" role="tab" aria-controls="dashboard-help-step1" aria-selected="true" data-help-step="0">Paso 1</button>
-            <button id="dashboard-help-tab2" type="button" role="tab" aria-controls="dashboard-help-step2" aria-selected="false" tabindex="-1" data-help-step="1">Paso 2</button>
-          </div>
-          <div class="dashboard-help-step" id="dashboard-help-step1" role="tabpanel" aria-labelledby="dashboard-help-tab1">
-            <div class="dashboard-help-copy"><h3>Encuentra tu territorio</h3><p>En Alertas, elige un departamento. Acota por sector, nivel de gobierno o costo, o busca una obra por nombre o CUI.</p><button class="dashboard-help-next" type="button" data-help-go="1">Ver paso 2</button></div>
-            <figure><img src="assets/inicio/guia-filtros.webp" width="1000" height="650" loading="lazy" alt="Captura del aplicativo con el departamento Piura seleccionado y las obras visibles en el mapa."><figcaption>Ejemplo: filtrar Piura en Alertas. Vista satelital: Esri, Maxar, Earthstar Geographics.</figcaption></figure>
-          </div>
-          <div class="dashboard-help-step" id="dashboard-help-step2" role="tabpanel" aria-labelledby="dashboard-help-tab2" hidden>
-            <div class="dashboard-help-copy"><h3>Conoce qué hay detrás del punto</h3><p>Selecciona una obra en el mapa para revisar su probabilidad estimada, entidad responsable, inversión y avance.</p><button class="dashboard-help-next" type="button" data-help-go="0">Volver al paso 1</button></div>
-            <figure><img src="assets/inicio/guia-ficha.webp" width="1000" height="650" loading="lazy" alt="Captura de la ficha de una obra de agua potable y saneamiento en Bernal, Piura."><figcaption>Ejemplo: agua potable y saneamiento en Bernal, Piura. Base: noviembre de 2026. Vista satelital: Esri, Maxar, Earthstar Geographics.</figcaption></figure>
-          </div>
-        </section>
-      </div>
-    </dialog>
+    <p id="dashboard-tour-status" class="tour-status" role="status" aria-live="polite"></p>
 
     <div class="universe-selector" aria-label="Secciones de obras">
       <div class="universe-buttons">
@@ -4773,7 +4756,60 @@
     if (requestedTab) document.querySelector(`[data-tab="${requestedTab}"]`).click();
     setTimeout(openSharedWorkFromUrl, 250);
 
+    // The tour reuses the same map, filters and work card, and restores the user's query on exit.
+    const tourExampleKey = workData.infobras_102135?.universo === "modelo" ? "infobras_102135"
+      : Object.keys(workData).find(key => workData[key].universo === "modelo" && window.OBRAS_INDICADORES.hasCoordinates(workData[key]));
+    const tourExample = workData[tourExampleKey];
+    window.gfpDashboardTour = Object.freeze({
+      exampleRegion: tourExample?.region || "Piura",
+      capture() {
+        leafletMap.stop();
+        const center = leafletMap.getCenter();
+        return {
+          universe: activeUniverse,
+          filters: Object.fromEntries(Object.entries(filterControls).map(([key, field]) => [key, field.value])),
+          center: [center.lat, center.lng], zoom: leafletMap.getZoom(),
+          popupWork: activePopupWork, popupScroll: mapPopup.scrollTop,
+          legendOpen: mapLegend.classList.contains("is-open")
+        };
+      },
+      preview(view) {
+        clearTimeout(keywordInputTimer);
+        const universe = view === "paralyzed" ? "alertas" : "modelo";
+        if (activeUniverse !== universe) setUniverse(universe);
+        const defaults = {keyword:"", departamento:"Todos", nivel:"Todos", sector:"Todos", causa:"Todas", costo:"todos", tiempo:"todos", clasificacion:"todos"};
+        for (const [key, value] of Object.entries(defaults)) filterControls[key].value = value;
+        if (view !== "overview" && [...filterControls.departamento.options].some(option => option.value === tourExample?.region)) {
+          filterControls.departamento.value = tourExample.region;
+        }
+        closeMapPopup();
+        setMapLegendOpen(view === "map");
+        applyFilters();
+        leafletMap.stop();
+        if (view === "detail" && tourExample) {
+          leafletMap.setView(tourExample.latlng, Math.max(initialMapZoom, 10), {animate:false});
+          openMapPopup(tourExampleKey);
+        }
+      },
+      restore(saved) {
+        if (!saved) return;
+        clearTimeout(keywordInputTimer);
+        if (activeUniverse !== saved.universe) setUniverse(saved.universe);
+        for (const [key, value] of Object.entries(saved.filters)) filterControls[key].value = value;
+        closeMapPopup();
+        applyFilters();
+        leafletMap.stop();
+        leafletMap.setView(saved.center, saved.zoom, {animate:false});
+        setMapLegendOpen(saved.legendOpen);
+        if (saved.popupWork && workData[saved.popupWork]) {
+          openMapPopup(saved.popupWork);
+          mapPopup.scrollTop = saved.popupScroll;
+        }
+      }
+    });
+
   </script>
-  <script src="assets/dashboard-help.js?v=20261204-review17" defer></script>
+  <script src="assets/vendor/driverjs/driver.js.iife.js?v=1.14.0" defer></script>
+  <script src="assets/dashboard-tour.js?v=20261204-tour1" defer></script>
 </body>
 </html>

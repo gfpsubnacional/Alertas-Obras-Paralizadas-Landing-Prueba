@@ -1,0 +1,33 @@
+.gfp-header-help-item[hidden]{display:none!important}
+.gfp-header .nav-tabs .gfp-help-toggle{width:32px;padding:4px;border:1px solid #a8bfda88;border-radius:50%;font-size:19px;font-weight:600}
+.gfp-header .nav-tabs .gfp-help-toggle[aria-expanded="true"]{background:#2c527e}
+.driver-popover.gfp-tour-popover{box-sizing:border-box;width:350px;min-width:0;max-width:calc(100vw - 24px);padding:20px;border-top:4px solid #d21e25;border-radius:10px;background:#fff;color:#172b47;box-shadow:0 18px 60px #071a3955;font-family:"Segoe UI",Arial,sans-serif}
+.gfp-tour-popover .driver-popover-title{margin:0 0 12px;padding-right:58px;color:#152c53;font:700 20px/1.25 "Segoe UI",Arial,sans-serif;letter-spacing:-.025em}
+.gfp-tour-popover .driver-popover-description{max-height:max(72px,calc(100dvh - 230px));overflow-y:auto;color:#42566e;font-size:16px;line-height:1.6}
+.gfp-tour-popover .driver-popover-description b{color:#152c53;font-weight:650}
+.gfp-tour-popover .driver-popover-close-btn{top:15px;right:16px;width:auto;height:auto;padding:4px 0;color:#526278;background:transparent;font:600 14px/1.5 "Segoe UI",Arial,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.gfp-tour-popover .driver-popover-close-btn:hover{color:#b51c29}
+.gfp-tour-popover .driver-popover-footer{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:20px}
+.gfp-tour-progress-track{height:4px;overflow:hidden;border-radius:4px;background:#e2eaf3}
+.gfp-tour-progress-track span{display:block;height:100%;border-radius:inherit;background:#d21e25;transition:width .26s ease}
+.gfp-tour-popover .driver-popover-progress-text{color:#526278;font-size:14px;font-weight:600;line-height:1.4}
+.gfp-tour-popover .driver-popover-navigation-btns{display:flex;gap:10px;float:none;justify-content:space-between}
+.gfp-tour-popover .driver-popover-navigation-btns button{flex:1;min-height:42px;margin:0;padding:10px 14px;border:1px solid #a6b9d0;border-radius:5px;background:#fff;color:#152c53;font:650 14px/1.4 "Segoe UI",Arial,sans-serif;text-shadow:none}
+.gfp-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn{background:#d21e25;border-color:#d21e25;color:#fff}
+.gfp-tour-popover .driver-popover-navigation-btns .driver-popover-next-btn:hover{background:#b51c29;border-color:#b51c29}
+.gfp-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover{background:#edf3fa}
+.gfp-tour-popover .driver-popover-navigation-btns .driver-popover-btn-disabled{opacity:.4}
+.gfp-tour-popover button:focus-visible{outline:3px solid #dc990e;outline-offset:3px}
+.gfp-tour-active :is(.universe-buttons,#departamento,#palabra-clave,#map-legend,.peru-map,.popup-fact,.popup-action-row,.kpi-grid,.value-box,#causa,#dashboard-help-toggle){scroll-margin-top:var(--gfp-tour-header-offset,110px)}
+.tour-status{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tour-status.is-visible{z-index:1000000002;left:50%;bottom:20px;width:min(420px,calc(100vw - 32px));height:auto;padding:14px 18px;transform:translateX(-50%);clip-path:none;white-space:normal;border:1px solid #bed0e5;border-radius:8px;background:#fff;color:#152c53;box-shadow:0 8px 30px #102b4833;font-size:15px}
+@media(max-width:520px){
+  .driver-popover.gfp-tour-popover{width:320px;padding:16px}
+  .gfp-tour-popover .driver-popover-title{font-size:19px}
+  .gfp-tour-popover .driver-popover-description{font-size:15px;line-height:1.55}
+  .gfp-tour-popover .driver-popover-footer{gap:10px;margin-top:16px}
+  .gfp-tour-popover .driver-popover-close-btn{top:12px;right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gfp-tour-progress-track span{transition:none}
+}
