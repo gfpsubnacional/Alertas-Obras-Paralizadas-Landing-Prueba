@@ -15,29 +15,6 @@
   window.addEventListener('resize', sizeHero, {passive:true});
   if (document.fonts) document.fonts.ready.then(sizeHero);
 
-  const guideTabs = [...document.querySelectorAll('[data-guide]')];
-  function selectGuide(tab, focus = false) {
-    guideTabs.forEach(button => {
-      const selected = button === tab;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
-    });
-    if (focus) tab.focus();
-  }
-  guideTabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectGuide(tab));
-    tab.addEventListener('keydown', event => {
-      let next;
-      if (['ArrowDown', 'ArrowRight'].includes(event.key)) next = (index + 1) % guideTabs.length;
-      if (['ArrowUp', 'ArrowLeft'].includes(event.key)) next = (index + guideTabs.length - 1) % guideTabs.length;
-      if (event.key === 'Home') next = 0;
-      if (event.key === 'End') next = guideTabs.length - 1;
-      if (next !== undefined) {event.preventDefault(); selectGuide(guideTabs[next], true);}
-    });
-  });
-
   async function renderPreviewMap() {
     if (!window.L) throw new Error('map-library-unavailable');
     const element = document.getElementById('preview-map');
@@ -59,7 +36,7 @@
       const content = document.createElement('div');
       const label = document.createElement('span'); label.textContent = 'Probabilidad estimada';
       const score = document.createElement('strong'); score.textContent = format.format(probability) + '%';
-      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261203-review14&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
+      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261204-review16&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
       content.append(label,score,link);
       marker.bindPopup(content,{closeButton:true,autoPan:true}).addTo(map);
     });

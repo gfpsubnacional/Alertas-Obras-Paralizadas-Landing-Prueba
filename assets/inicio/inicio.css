@@ -161,3 +161,22 @@
   .footer-inner{flex-direction:column;align-items:center}
   .footer-inner nav{justify-content:center}
 }
+
+.data-flow .source-tags{margin-top:18px}
+.contact-logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:48px;padding-bottom:34px;margin-bottom:38px;border-bottom:1px solid #ffffff40}
+.contact-logos img{display:block;flex-shrink:0;height:auto;object-fit:contain}
+.contact-logo-gfp{width:98px}
+.contact-logo-basel{width:280px}
+.contact-logo-suiza{width:360px}
+@media(max-width:1000px){
+  .contact-logos{gap:32px}
+  .contact-logo-gfp{width:88px}.contact-logo-basel{width:240px}.contact-logo-suiza{width:320px}
+}
+@media(max-width:820px){
+  .contact-logos{flex-wrap:wrap;gap:28px}
+}
+@media(max-width:520px){
+  .contact-logos{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;row-gap:28px;justify-items:center;padding-bottom:30px;margin-bottom:32px}
+  .contact-logo-gfp{width:72px}.contact-logo-basel{width:100%;max-width:240px}
+  .contact-logo-suiza{grid-column:1/-1;width:100%;max-width:340px}
+}

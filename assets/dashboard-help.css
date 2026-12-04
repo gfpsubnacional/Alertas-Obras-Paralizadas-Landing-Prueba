@@ -1,0 +1,29 @@
+.gfp-header-help-item[hidden]{display:none!important}
+.gfp-header .nav-tabs .gfp-help-toggle{width:32px;padding:4px;border:1px solid #a8bfda88;border-radius:50%;font-size:19px;font-weight:600}
+.gfp-header .nav-tabs .gfp-help-toggle[aria-expanded="true"]{background:#2c527e}
+.dashboard-help{width:min(1000px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid #c6d5e7;border-radius:10px;background:#f3f7fb;color:#172b47;box-shadow:0 20px 70px #0005;overflow:auto;overscroll-behavior:contain}
+.dashboard-help:not([open]){display:none}
+.dashboard-help::backdrop{background:#0c1b32a6}
+.dashboard-help-card{margin:0;padding:22px 26px}
+.dashboard-help-heading{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:8px;background:#f3f7fb}
+.dashboard-help-heading h2{margin:0;font-size:1.35rem;line-height:1.3;color:#152c53}
+.dashboard-help-close{flex:0 0 32px;width:32px;height:32px;padding:0;border:1px solid #c6d5e7;border-radius:6px;background:#fff;color:#152c53;font-size:24px;line-height:1;cursor:pointer}
+.dashboard-help-tabs{display:flex;gap:8px;margin-bottom:20px}
+.dashboard-help-tabs button{padding:8px 18px;border:1px solid #bacce0;border-radius:6px;background:#fff;color:#152c53;font:inherit;font-size:.875rem;font-weight:650;cursor:pointer}
+.dashboard-help-tabs button[aria-selected="true"]{background:#152c53;border-color:#152c53;color:#fff}
+.dashboard-help-step{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:center}
+.dashboard-help-step[hidden]{display:none!important}
+.dashboard-help-copy h3{margin:0 0 12px;font-size:1.2rem;line-height:1.35;color:#152c53}
+.dashboard-help-copy p{margin:0;font-size:1rem;line-height:1.7}
+.dashboard-help-next{margin-top:20px;padding:8px 14px;border:1px solid #9eb5cf;border-radius:6px;background:#fff;color:#152c53;font:inherit;font-size:.875rem;font-weight:600;cursor:pointer}
+.dashboard-help-step figure{margin:0;min-width:0;max-width:520px}
+.dashboard-help-step img{display:block;width:100%;height:auto;aspect-ratio:1000/650;object-fit:contain;border:1px solid #c6d5e7;border-radius:6px;background:#fff}
+.dashboard-help-step figcaption{margin-top:8px;color:#526278;font-size:.8125rem;line-height:1.5}
+.dashboard-help button:focus-visible{outline:3px solid #d99414;outline-offset:3px}
+@media(max-width:700px){
+  .dashboard-help-card{padding:18px}
+  .dashboard-help-heading h2{font-size:1.15rem}
+  .dashboard-help-step{grid-template-columns:1fr;gap:20px}
+  .dashboard-help-copy h3{font-size:1.1rem}
+  .dashboard-help-copy p{font-size:.9375rem}
+}
