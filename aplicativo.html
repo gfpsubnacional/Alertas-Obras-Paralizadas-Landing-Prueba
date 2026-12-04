@@ -2894,10 +2894,13 @@
       .hero-blue{padding:42px 16px 10px!important}
       .hero-blue h1{font-size:clamp(1.05rem,5.8vw,1.5rem)}
     }
+    .map-popup .popup-header:has(.popup-probability:not([hidden])){grid-template-columns:34px minmax(0,1fr) 58px;align-items:center}
+    .popup-probability{width:52px;height:52px;margin-top:22px;display:grid;place-items:center;border:3px solid var(--probability-color);border-radius:50%;background:color-mix(in srgb,var(--probability-color) 14%,white);color:#122744;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+    .popup-probability[hidden]{display:none}
   </style>
-  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour1">
+  <link rel="stylesheet" href="assets/encabezado.css?v=20261204-tour2">
   <link rel="stylesheet" href="assets/vendor/driverjs/driver.css?v=1.14.0">
-  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour1">
+  <link rel="stylesheet" href="assets/dashboard-tour.css?v=20261204-tour2">
 </head>
 <body class="loading-kpis">
   <header class="gfp-header">
@@ -2905,7 +2908,7 @@
       <span class="gfp-header-preview">VERSIÓN DE PRUEBA</span>
       <nav aria-label="Navegación principal">
         <ul class="nav-tabs">
-          <li><a class="gfp-header-home" href="./?v=20261204-tour1" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
+          <li><a class="gfp-header-home" href="./?v=20261204-tour2" aria-label="Volver a la página de inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></svg><span>Inicio</span></a></li>
           <li><button class="active" data-tab="dashboard" type="button" aria-current="page">Dashboard</button></li>
           <li><button data-tab="reportes" type="button">Descargables</button></li>
           <li class="gfp-header-help-item" id="dashboard-help-control" hidden><button class="gfp-help-toggle" id="dashboard-help-toggle" type="button" aria-label="Ver tutorial del Dashboard" title="Ver tutorial del Dashboard" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button></li>
@@ -2918,12 +2921,6 @@
   <section id="tab-dashboard" class="tab-panel active">
     <p id="dashboard-tour-status" class="tour-status" role="status" aria-live="polite"></p>
 
-    <div class="universe-selector" aria-label="Secciones de obras">
-      <div class="universe-buttons">
-        <button type="button" data-universe="modelo" aria-pressed="true">Alertas</button>
-        <button type="button" data-universe="alertas" aria-pressed="false">Obras paralizadas</button>
-      </div>
-    </div>
     <div class="layout-dashboard">
       <aside class="well-panel" aria-labelledby="filters-heading">
         <h3 id="filters-heading" class="section-title filters-title">Filtros de búsqueda</h3>
@@ -2995,7 +2992,7 @@
         </div>
 
         <div class="filter-field">
-          <label for="costo">Costo de la inversión</label>
+          <label for="costo">Obras con probabilidad de paralización</label>
           <select id="costo">
             <option value="todos">Todos</option>
             <option value="rango-50-plus">&gt; 50 millones</option>
@@ -3065,6 +3062,7 @@
                       <h4 id="popup-title">Selecciona una obra</h4>
                       <p id="popup-subtitle">Haz clic en un punto del mapa.</p>
                     </div>
+                    <div class="popup-probability" id="popup-probability" hidden aria-label="Probabilidad estimada por el modelo"><span id="popup-probability-value"></span></div>
                   </div>
                   <div class="popup-facts" id="popup-facts"></div>
                   <div class="popup-action-row">
@@ -3481,7 +3479,7 @@
     const modelWorkData = window.OBRAS_MODELO_NOVIEMBRE_DATA || {};
     const workData = {...originalWorkData, ...modelWorkData};
     const appParams = new URLSearchParams(window.location.search);
-    let activeUniverse = appParams.get("seccion") === "paralizadas" ? "alertas" : "modelo";
+    let activeUniverse = (document.documentElement.dataset.viewer || appParams.get("seccion")) === "paralizadas" ? "alertas" : "modelo";
     function matchesUniverse(work) {
       return activeUniverse === "modelo" ? work.universo === "modelo" : work.universo !== "modelo";
     }
@@ -3495,7 +3493,13 @@
     }
     function updateUniversePresentation() {
       const model = activeUniverse === "modelo";
-      document.querySelectorAll("[data-universe]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.universe === activeUniverse)));
+      const viewerTitle = model ? "Alertas Tempranas de Obras Públicas Paralizadas en el Perú" : "Obras Públicas Paralizadas en el Perú";
+      document.querySelector(".gfp-header-title").textContent = viewerTitle;
+      document.title = viewerTitle;
+      filterControls.costo.previousElementSibling.textContent = model ? "Obras con probabilidad de paralización" : "Costo de la inversión";
+      filterControls.costo.replaceChildren(new Option("Todos", "todos"), ...(model
+        ? probabilityBands.map(([value, label]) => new Option(label, value))
+        : [["rango-50-plus", "> 50 millones"], ["rango-20-50", "> 20 - 50 millones"], ["rango-5-20", "> 5 - 20 millones"], ["rango-1-5", "> 1 - 5 millones"], ["rango-1", "<= 1 millón"], ["sin-costo", "Sin costo disponible"]].map(([value, label]) => new Option(label, value))));
       filterControls.clasificacion.closest(".filter-field").hidden = model;
       filterControls.tiempo.closest(".filter-field").hidden = model;
       filterControls.causa.closest(".filter-field").hidden = model;
@@ -3816,7 +3820,7 @@
       const selectedCausa = filterControls.causa.value;
       const selectedCosto = filterControls.costo.value;
       const selectedTiempo = filterControls.tiempo.value;
-      const costClass = getCostClass(work.cost);
+      const costClass = work.universo === "modelo" ? getProbabilityBand(work.probabilidad_paralizacion) : getCostClass(work.cost);
       const paralysisBucket = getParalysisBucket(work.fecha_inicio_max_interrupcion);
       const searchableText = workSearchIndex.get(work) || "";
       const keywordTerms = keyword.split(" ").filter(Boolean);
@@ -3939,7 +3943,7 @@
         ["Nivel", filterControls.nivel.value, "Todos"],
         ["Sector", filterControls.sector.value, "Todos"],
         ["Causa", filterControls.causa.value, "Todas"],
-        ["Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
+        [activeUniverse === "modelo" ? "Probabilidad" : "Costo", filterControls.costo.options[filterControls.costo.selectedIndex].text, "Todos"],
         ["Tiempo paralizado", filterControls.tiempo.options[filterControls.tiempo.selectedIndex].text, "Todos"],
         ["Priorización", filterControls.clasificacion.options[filterControls.clasificacion.selectedIndex].text, "Todas"]
       ];
@@ -4211,6 +4215,15 @@
       titleElement.className = "";
       titleElement.style.fontSize = "";
       document.getElementById("popup-subtitle").textContent = work.subtitle;
+      const probabilityBadge = document.getElementById("popup-probability");
+      const probability = work.probabilidad_paralizacion;
+      probabilityBadge.hidden = work.universo !== "modelo" || !Number.isFinite(probability);
+      if (!probabilityBadge.hidden) {
+        document.getElementById("popup-probability-value").textContent = `${Math.round(probability * 100)}%`;
+        probabilityBadge.style.setProperty("--probability-color", probabilityColors[getProbabilityBand(probability)]);
+        probabilityBadge.title = `Probabilidad estimada por el modelo: ${(probability * 100).toLocaleString("es-PE", {maximumFractionDigits:1})}%`;
+        probabilityBadge.setAttribute("aria-label", probabilityBadge.title);
+      }
       document.getElementById("popup-facts").innerHTML = renderFacts(work.facts);
       if (window.lucide) window.lucide.createIcons();
       const satelliteOpen = document.getElementById("satellite-open");
@@ -4657,7 +4670,16 @@
       const workKey = findWorkKeyByShareId(params.get("obra"));
       if (!workKey) return;
       const work = workData[workKey];
-      if (!matchesUniverse(work)) setUniverse(work.universo === "modelo" ? "modelo" : "alertas");
+      if (!matchesUniverse(work)) {
+        if (document.documentElement.dataset.viewer) {
+          const target = new URL(work.universo === "modelo" ? "alertas/" : "paralizadas/", document.baseURI);
+          target.search = window.location.search;
+          target.searchParams.delete("seccion");
+          window.location.replace(target.href);
+          return;
+        }
+        setUniverse(work.universo === "modelo" ? "modelo" : "alertas");
+      }
       if (window.OBRAS_INDICADORES.hasCoordinates(work)) leafletMap.setView(work.latlng, Math.max(leafletMap.getZoom(), 13), { animate: false });
       openMapPopup(workKey);
       if (params.get("seguimiento") === "1") {
@@ -4747,7 +4769,6 @@
 
     window.addEventListener("resize", fitMapPopup);
 
-    document.querySelectorAll("[data-universe]").forEach(button => button.addEventListener("click", () => setUniverse(button.dataset.universe)));
     updateUniversePresentation();
     populateUniverseFilters();
     resetFilters();
@@ -4757,11 +4778,14 @@
     setTimeout(openSharedWorkFromUrl, 250);
 
     // The tour reuses the same map, filters and work card, and restores the user's query on exit.
-    const tourExampleKey = workData.infobras_102135?.universo === "modelo" ? "infobras_102135"
-      : Object.keys(workData).find(key => workData[key].universo === "modelo" && window.OBRAS_INDICADORES.hasCoordinates(workData[key]));
-    const tourExample = workData[tourExampleKey];
+    function tourExampleForViewer() {
+      if (activeUniverse === "modelo" && workData.infobras_102135?.universo === "modelo") return "infobras_102135";
+      const keys = Object.keys(workData).filter(key => matchesUniverse(workData[key]) && window.OBRAS_INDICADORES.hasCoordinates(workData[key]));
+      return keys.find(key => workData[key].region === "Piura") || keys[0];
+    }
     window.gfpDashboardTour = Object.freeze({
-      exampleRegion: tourExample?.region || "Piura",
+      get viewer() { return activeUniverse === "modelo" ? "alertas" : "paralizadas"; },
+      get exampleRegion() { return workData[tourExampleForViewer()]?.region || "Piura"; },
       capture() {
         leafletMap.stop();
         const center = leafletMap.getCenter();
@@ -4775,8 +4799,8 @@
       },
       preview(view) {
         clearTimeout(keywordInputTimer);
-        const universe = view === "paralyzed" ? "alertas" : "modelo";
-        if (activeUniverse !== universe) setUniverse(universe);
+        const tourExampleKey = tourExampleForViewer();
+        const tourExample = workData[tourExampleKey];
         const defaults = {keyword:"", departamento:"Todos", nivel:"Todos", sector:"Todos", causa:"Todas", costo:"todos", tiempo:"todos", clasificacion:"todos"};
         for (const [key, value] of Object.entries(defaults)) filterControls[key].value = value;
         if (view !== "overview" && [...filterControls.departamento.options].some(option => option.value === tourExample?.region)) {
@@ -4810,6 +4834,6 @@
 
   </script>
   <script src="assets/vendor/driverjs/driver.js.iife.js?v=1.14.0" defer></script>
-  <script src="assets/dashboard-tour.js?v=20261204-tour1" defer></script>
+  <script src="assets/dashboard-tour.js?v=20261204-tour2" defer></script>
 </body>
 </html>

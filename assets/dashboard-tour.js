@@ -9,9 +9,8 @@
   if (!dashboard || !control || !toggle || !bridge) return;
 
   // GitHub Pages shares one origin across repositories. Keep this preference local to this app.
-  const appPath = new URL('.', location.href).pathname;
-  const storageKey = `gfp:${appPath}:dashboard-tour:v1`;
-  const exampleRegion = String(bridge.exampleRegion).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const appPath = new URL('.', document.baseURI).pathname;
+  const storageKey = () => `gfp:${appPath}:dashboard-tour:${bridge.viewer}:v2`;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let tour = null;
   let snapshot = null;
@@ -25,12 +24,12 @@
   let previousScroll = 0;
 
   function readPreference() {
-    try { return localStorage.getItem(storageKey); }
+    try { return localStorage.getItem(storageKey()); }
     catch { return 'unavailable'; }
   }
 
   function remember(value) {
-    try { localStorage.setItem(storageKey, value); return true; }
+    try { localStorage.setItem(storageKey(), value); return true; }
     catch { return false; }
   }
 
@@ -47,9 +46,10 @@
       !document.querySelector('.peru-map.fullscreen-map');
   }
 
-  function riskElement() {
+  function detailElement() {
+    if (bridge.viewer === "alertas") return document.getElementById("popup-probability");
     const label = [...document.querySelectorAll('#popup-facts .popup-fact-label')]
-      .find(item => item.textContent.includes('Probabilidad'));
+      .find(item => item.textContent.includes('Monto actualizado'));
     return label?.closest('.popup-fact') || document.querySelector('#map-popup .popup-header');
   }
 
@@ -62,44 +62,57 @@
     document.body.style.setProperty('--gfp-tour-header-offset', `${height + 12}px`);
   }
 
-  const steps = [
-    {
-      element: '.universe-buttons', view: 'overview',
-      popover: {title: 'Dos miradas a las obras', description: '<b>Alertas</b> muestra el riesgo de paralización. <b>Obras paralizadas</b> muestra lo que ya se detuvo. Veremos un ejemplo; tu consulta se conservará.', side: 'bottom', align: 'center'}
-    },
-    {
-      element: '#departamento', view: 'territory',
-      popover: {title: 'Empieza por tu territorio', description: `Aquí eliges tu departamento. Usamos <b>${exampleRegion}</b> como ejemplo. Puedes combinar sector, nivel de gobierno y costo para acotar la consulta.`, side: 'right'}
-    },
-    {
-      element: '#palabra-clave', view: 'territory',
-      popover: {title: 'Encuentra una obra concreta', description: 'Busca por <b>nombre, CUI, entidad o lugar</b>. La búsqueda se combina con tus filtros. «Limpiar filtros» permite volver a ver todas las obras.', side: 'right'}
-    },
-    {
-      element: () => document.querySelector(matchMedia('(max-width: 700px)').matches ? '#map-legend' : '.peru-map'), view: 'map',
-      popover: {title: 'Lee el riesgo en el mapa', description: 'Cada punto es una obra. Los colores van <b>de verde a rojo: de menor a mayor probabilidad de paralización</b>.', side: 'left'}
-    },
-    {
-      element: riskElement, view: 'detail',
-      popover: {title: 'Conoce qué hay detrás del punto', description: 'Al seleccionar una obra se abre su ficha. Aquí ves su <b>probabilidad estimada</b>; también puedes revisar entidad, inversión, avance y enlaces a las fuentes.', side: 'left'}
-    },
-    {
-      element: '.popup-action-row', view: 'detail',
-      popover: {title: 'Sigue y comparte la obra', description: 'Abre el <b>seguimiento satelital</b> para explorar las imágenes disponibles. El botón de compartir permite copiar o enviar el enlace directo a esta obra.', side: 'top'}
-    },
-    {
-      element: () => document.querySelector(compactScreen() ? '.kpi-grid .value-box' : '.kpi-grid'), view: 'territory',
-      popover: {title: 'Tu consulta, en cifras', description: 'Los indicadores resumen las <b>obras visibles</b>: inversión, saldo y población. Cambian al aplicar tus filtros.', side: 'top'}
-    },
-    {
-      element: '#causa', view: 'paralyzed',
-      popover: {title: 'Revisa las obras ya paralizadas', description: 'Cambiamos a <b>Obras paralizadas</b>. Puedes filtrar por causa o tiempo detenido. En esta vista, los colores del mapa indican <b>costo de inversión</b>.', side: 'right'}
-    },
-    {
-      element: '#dashboard-help-toggle', view: 'return',
-      popover: {title: 'Ya puedes explorar', description: 'Tu consulta inicial está restaurada. Repite esta guía con <b>?</b> cuando quieras. En <b>Descargables</b> encontrarás las bases y los documentos de trabajo.', side: 'bottom', align: 'end'}
-    }
-  ];
+  let steps = [];
+  function buildSteps() {
+    const alerts = bridge.viewer === 'alertas';
+    const region = String(bridge.exampleRegion).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    return [
+      {
+        element: '#filters-heading', view: 'overview',
+        popover: {title: alerts ? 'Explora las alertas tempranas' : 'Explora las obras paralizadas', description: alerts
+          ? 'Este visor muestra obras con <b>probabilidad estimada de paralización</b>. Verás un ejemplo; al salir recuperarás tu consulta.'
+          : 'Este visor reúne las <b>obras ya paralizadas</b>. Verás cómo consultar su situación y darles seguimiento, sin perder tus filtros.', side: 'bottom'}
+      },
+      {
+        element: '#departamento', view: 'territory',
+        popover: {title: 'Empieza por tu territorio', description: `Aquí eliges tu departamento. Usamos <b>${region}</b> como ejemplo. Combina sector y nivel de gobierno para acotar la consulta.`, side: 'right'}
+      },
+      {
+        element: alerts ? '#costo' : '#causa', view: 'territory',
+        popover: {title: alerts ? 'Prioriza por probabilidad' : 'Acota por causa y tiempo', description: alerts
+          ? 'Filtra por rangos de <b>probabilidad de paralización</b>, por ejemplo, más de 80 %. Así puedes centrar el seguimiento en las obras de mayor riesgo.'
+          : 'Filtra por <b>causa principal</b> y por tiempo paralizado. También puedes acotar por costo de inversión para orientar el seguimiento.', side: 'right'}
+      },
+      {
+        element: '#palabra-clave', view: 'territory',
+        popover: {title: 'Encuentra una obra concreta', description: 'Busca por <b>nombre, CUI, entidad o lugar</b>. La búsqueda se combina con tus filtros. «Limpiar filtros» permite volver a ver todas las obras.', side: 'right'}
+      },
+      {
+        element: () => document.querySelector(matchMedia('(max-width: 700px)').matches ? '#map-legend' : '.peru-map'), view: 'map',
+        popover: {title: alerts ? 'Lee el riesgo en el mapa' : 'Lee la inversión en el mapa', description: alerts
+          ? 'Cada punto es una obra. <b>Verde indica menor probabilidad de paralización; rojo, mayor.</b>'
+          : 'Cada punto es una obra paralizada. En este visor, <b>los colores indican rangos de costo de inversión</b>. Revisa la leyenda.', side: 'left'}
+      },
+      {
+        element: detailElement, view: 'detail',
+        popover: {title: 'Conoce qué hay detrás del punto', description: alerts
+          ? 'Al seleccionar una obra se abre su ficha. El círculo muestra su <b>probabilidad estimada</b>. Revisa también entidad, inversión, avance y enlaces a las fuentes.'
+          : 'Al seleccionar una obra se abre su ficha: <b>inversión, saldo, avance y causa de paralización</b>. Los enlaces permiten consultar las fuentes.', side: 'left'}
+      },
+      {
+        element: '.popup-action-row', view: 'detail',
+        popover: {title: 'Sigue y comparte la obra', description: 'Abre el <b>seguimiento satelital</b> para explorar las imágenes disponibles. El botón de compartir permite copiar o enviar el enlace directo a esta obra.', side: 'top'}
+      },
+      {
+        element: () => document.querySelector(compactScreen() ? '.kpi-grid .value-box' : '.kpi-grid'), view: 'territory',
+        popover: {title: 'Tu consulta, en cifras', description: 'Los indicadores resumen las <b>obras visibles</b>: inversión, saldo y población. Cambian al aplicar tus filtros.', side: 'top'}
+      },
+      {
+        element: '#dashboard-help-toggle', view: 'return',
+        popover: {title: 'Ya puedes explorar', description: 'Tu consulta inicial está restaurada. Repite esta guía con <b>?</b> cuando quieras. En <b>Descargables</b> encontrarás las bases y los documentos de trabajo.', side: 'bottom', align: 'end'}
+      }
+    ];
+  }
 
   function prepare(index) {
     const view = steps[index].view;
@@ -148,6 +161,7 @@
     if (automatic && (readPreference() !== null || !remember('seen'))) return;
     if (!automatic) remember('seen');
     snapshot = bridge.capture();
+    steps = buildSteps();
     previousFocus = document.activeElement;
     previousScroll = window.scrollY;
     outcome = 'skipped';

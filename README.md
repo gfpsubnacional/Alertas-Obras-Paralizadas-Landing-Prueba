@@ -7,7 +7,9 @@ Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Per
 ## Contenido
 
 - `index.html`: página de inicio que presenta la herramienta, sus usos, metodología y equipo.
-- `aplicativo.html`: dashboard interactivo; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
+- `alertas/` y `paralizadas/`: visores independientes, generados desde el mismo aplicativo. El título de Paralizadas es «Obras Públicas Paralizadas en el Perú».
+- `scripts/build-viewers.mjs`: regenera las dos entradas estáticas después de editar `aplicativo.html` (`node scripts/build-viewers.mjs`).
+- `aplicativo.html`: dashboard interactivo y compatibilidad con enlaces antiguos; acepta `?seccion=paralizadas`, `?vista=descargables` y los enlaces a obras `?obra=...`.
 - `assets/encabezado.css`: estilo común de la portada y del aplicativo, basado en el encabezado azul del dashboard. La casita «Inicio» vuelve a la portada.
 - `assets/inicio/`: estilos, mapa ligero, fotografías del equipo extraídas de los dos estudios y capturas reales del aplicativo. Ver su archivo de procedencia.
 - `assets/`: datos del mapa, fechas declaradas, geometrías, logos y capturas históricas verificadas.
@@ -30,9 +32,11 @@ Copia de evaluación del dashboard de GFP Subnacional y de su nueva portada. Per
 - La sección de priorización de las 50 obras de mayor costo se conserva oculta en esta versión de prueba.
 - Sección Descargables con documentos de referencia e historial mensual de bases y reportes.
 
-## Tutorial del Dashboard
+## Tutorial de los visores del Dashboard
 
-El Dashboard incluye un recorrido interactivo de nueve pasos con Driver.js 1.14.0. Se muestra automáticamente una sola vez; el botón «?» permite repetirlo. Completarlo, omitirlo o cerrarlo conserva la preferencia en `localStorage`, con una clave independiente para este repositorio. El tour no se activa en la portada ni en Descargables.
+Los visores de Alertas y Obras paralizadas incluyen recorridos independientes de nueve pasos con Driver.js 1.14.0. Cada guía se limita a su visor; no existe un interruptor entre las dos vistas. Se muestra automáticamente una sola vez; el botón «?» permite repetirlo. Completarlo, omitirlo o cerrarlo conserva la preferencia en `localStorage`, con una clave independiente para este repositorio y para cada visor. El tour no se activa en la portada ni en Descargables.
+
+El visor de Alertas incorpora el filtro por probabilidad y la probabilidad en la cabecera de la ficha, según la versión pública vigente del aplicativo. Los botones de la portada abren cada visor mediante `/alertas/` o `/paralizadas/`. También se conservan los enlaces antiguos con `?seccion=alertas` o `?seccion=paralizadas`.
 
 El ejemplo utiliza las mismas funciones de filtros, mapa y fichas del aplicativo. Al salir se restauran la sección, filtros, encuadre del mapa y ficha que estaban abiertos. La librería y su licencia MIT se conservan en `assets/vendor/driverjs/`. Los estilos y la lógica están en `assets/dashboard-tour.css` y `assets/dashboard-tour.js`.
 

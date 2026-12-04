@@ -18,7 +18,7 @@
 .gfp-tour-popover .driver-popover-navigation-btns .driver-popover-prev-btn:hover{background:#edf3fa}
 .gfp-tour-popover .driver-popover-navigation-btns .driver-popover-btn-disabled{opacity:.4}
 .gfp-tour-popover button:focus-visible{outline:3px solid #dc990e;outline-offset:3px}
-.gfp-tour-active :is(.universe-buttons,#departamento,#palabra-clave,#map-legend,.peru-map,.popup-fact,.popup-action-row,.kpi-grid,.value-box,#causa,#dashboard-help-toggle){scroll-margin-top:var(--gfp-tour-header-offset,110px)}
+.gfp-tour-active :is(#filters-heading,#departamento,#costo,#popup-probability,#palabra-clave,#map-legend,.peru-map,.popup-fact,.popup-action-row,.kpi-grid,.value-box,#causa,#dashboard-help-toggle){scroll-margin-top:var(--gfp-tour-header-offset,110px)}
 .tour-status{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tour-status.is-visible{z-index:1000000002;left:50%;bottom:20px;width:min(420px,calc(100vw - 32px));height:auto;padding:14px 18px;transform:translateX(-50%);clip-path:none;white-space:normal;border:1px solid #bed0e5;border-radius:8px;background:#fff;color:#152c53;box-shadow:0 8px 30px #102b4833;font-size:15px}
 @media(max-width:520px){

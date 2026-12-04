@@ -36,7 +36,7 @@
       const content = document.createElement('div');
       const label = document.createElement('span'); label.textContent = 'Probabilidad estimada';
       const score = document.createElement('strong'); score.textContent = format.format(probability) + '%';
-      const link = document.createElement('a');link.href = 'aplicativo.html?v=20261204-review17&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
+      const link = document.createElement('a');link.href = 'alertas/?v=20261204-tour2&obra=' + encodeURIComponent(id);link.textContent = 'Consultar esta obra';
       content.append(label,score,link);
       marker.bindPopup(content,{closeButton:true,autoPan:true}).addTo(map);
     });
